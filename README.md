@@ -1,5 +1,9 @@
 # Flood Review Desk
 
+## Created by [Luca Barbieri](https://github.com/lucabrbi)
+
+**© 2026 Luca Barbieri. You may use this only if you credit me clearly, on screen. [See the terms](#credit-is-required).**
+
 **Follow a flood recommendation to its latest public evidence, then print a one-page committee brief with exact page references.**
 
 ![The opening screen: the borough's ground as a relief model, with four different published property counts marked on a flood gauge](docs/images/opening.jpg)
@@ -60,8 +64,33 @@ You need Node 22 or later. There is nothing to install.
 - `src/`: the interface, shared logic and relief model
 - [docs/for-councils.md](docs/for-councils.md): data, security, accessibility and what a trial would involve
 
-## Credits
+## Credit is required
 
-- Streets, water and borough boundary: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), Open Database Licence.
+You may use, change and share this work, including commercially. In return, you must credit me where people will see it.
+
+**If you use the code or design**, your version must show this each time it opens, at least as prominently as any other name on it:
+
+> Flood Review Desk, created by Luca Barbieri
+> © 2026 Luca Barbieri
+> https://github.com/lucabrbi
+
+**If you use the evidence records or writing**, put this next to them and say what you changed:
+
+> Evidence records by Luca Barbieri, https://github.com/lucabrbi, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+A credit hidden in a source file or small print is not enough. If you break these terms, your licence ends unless you put it right within 30 days of finding out. After that, using my work infringes my copyright, and I can ask for it to be taken down.
+
+| What | Licence |
+|---|---|
+| Code and design | [Common Public Attribution License 1.0](LICENSE). If you share a changed version or run it for others, you must also share the source code. |
+| `data/records.json`, `docs/`, pictures and this README | [Creative Commons Attribution 4.0](LICENSES/CC-BY-4.0.txt) |
+
+The question, notes and brief you write with the tool are yours. This summary is here to help. The licence texts are what count.
+
+## Other people's work
+
+These parts are not mine, and my terms do not cover them.
+
+- Streets, water and borough boundary, including the copy in `data/relief.json`: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), Open Database Licence.
 - Ground height: © Environment Agency copyright and/or database right 2015. All rights reserved. Supplied through [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/).
 - Short quotes come from documents published by the Royal Borough of Kensington and Chelsea, and are cited to the page.

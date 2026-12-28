@@ -1,3 +1,4 @@
+// © 2026 Luca Barbieri (https://github.com/lucabrbi). SPDX-License-Identifier: CPAL-1.0. Keep this credit visible wherever this is used.
 // Opens the built file offline in a real Chrome, checks saving, printing, narrow screens and the keyboard path.
 // Usage: node test/browser-check.mjs [output folder] [part ...]   (needs Google Chrome; set CHROME to use another path)
 // Parts: keyboard, saving, relief, flat, access, print-draft, print-full, widths. "access" needs AXE=/path/to/axe.min.js. Each starts its own Chrome, so parts can run side by side.
@@ -85,6 +86,11 @@ try {
       writeFileSync(join(out, `${id}${full ? '-full' : ''}.pdf`), pdf);
     }
     assert.deepEqual(bad, []); console.log(`     smallest space left: ${Math.min(...spares)} mm`);
+  });
+  await check('widths', 'the creator is credited in view on every screen and on the brief', async () => {
+    for (const w of [390, 1440]) for (const h of ['#/', '#/RBKC-01', '#/RBKC-01/brief']) { await size(w, 850, w < 700); await open(h);
+      assert.ok(await js(`(()=>{const e=document.querySelector('.by'),b=e.getBoundingClientRect();return e.textContent.includes('Created by Luca Barbieri')&&e.href==='https://github.com/lucabrbi'&&b.top>=0&&b.bottom<250&&b.width>120&&parseFloat(getComputedStyle(e).fontSize)>=16})()`), `${w}px ${h}`); }
+    assert.match(await js(`document.querySelector('.a4 footer').innerText`), /created by Luca Barbieri/); await open('#/'); assert.match(await js(`document.querySelector('.credit').innerText`), /Created by\s+Luca Barbieri[\s\S]*© 2026 Luca Barbieri/);
   });
   await check('widths', 'no sideways scrolling at 320, 390, 768, 1024 and 1440 pixels', async () => {
     for (const w of [320, 390, 768, 1024, 1440]) for (const h of ['#/', '#/RBKC-01', '#/RBKC-07', '#/RBKC-01/brief']) { await size(w, 850, w < 700); await open(h);

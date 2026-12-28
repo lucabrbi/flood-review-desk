@@ -1,3 +1,4 @@
+// © 2026 Luca Barbieri (https://github.com/lucabrbi). SPDX-License-Identifier: CPAL-1.0. Keep this credit visible wherever this is used.
 // Pure logic shared by the screen, the printed brief, the CSV and the tests.
 // Nothing here touches the page or saved notes, so the source record stays read-only.
 (() => {

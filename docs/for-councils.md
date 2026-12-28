@@ -2,6 +2,8 @@
 
 What an officer, an IT team or an information governance team would want to know before trying Flood Review Desk.
 
+**Created by [Luca Barbieri](https://github.com/lucabrbi).** © 2026. Free to use if the credit stays visible on screen. Briefs and notes that officers write with it belong to them.
+
 **Status:** working demo. No council has tested, approved or endorsed it.
 
 ## What it does

@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: If you use Flood Review Desk, its evidence records or its design, you must credit Luca Barbieri.
+title: Flood Review Desk
+type: software
+authors:
+  - given-names: Luca
+    family-names: Barbieri
+    alias: lucabrbi
+version: 0.1.0
+date-released: "2026-12-28"
+url: https://github.com/lucabrbi
+license: CPAL-1.0

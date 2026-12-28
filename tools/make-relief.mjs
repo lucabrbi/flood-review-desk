@@ -1,3 +1,4 @@
+// © 2026 Luca Barbieri (https://github.com/lucabrbi). SPDX-License-Identifier: CPAL-1.0. Keep this credit visible wherever this is used.
 // Turns open ground-height tiles and OpenStreetMap exports into the data behind the relief model.
 // Usage: node tools/make-relief.mjs <tile folder> <streets.json> <water.json>   ->  data/relief.json
 // Tiles: Terrarium PNGs at zoom 14 named x-y.png, from https://registry.opendata.aws/terrain-tiles/

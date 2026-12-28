@@ -1,3 +1,4 @@
+// © 2026 Luca Barbieri (https://github.com/lucabrbi). SPDX-License-Identifier: CPAL-1.0. Keep this credit visible wherever this is used.
 // Draws the borough as a block of real ground, with its streets on top. Ground height only: it says nothing about flood extent.
 // The streets are painted once onto a canvas, then draped over the survey heights with WebGL. Without WebGL the flat map is shown.
 globalThis.Relief = (canvas, d) => {

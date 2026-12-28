@@ -1,4 +1,5 @@
 #!/bin/bash
+# © 2026 Luca Barbieri (https://github.com/lucabrbi). SPDX-License-Identifier: CPAL-1.0. Keep this credit visible wherever this is used.
 # Downloads each council document again, then checks that it has not changed and that every quote is still on its page.
 # Run on a Mac, online: bash tools/check-sources.sh      Downloads go to .sources/ and are not part of the package.
 cd "$(dirname "$0")/.." && mkdir -p .sources && export OUT=.sources

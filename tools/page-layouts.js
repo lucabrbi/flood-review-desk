@@ -1,3 +1,4 @@
+// © 2026 Luca Barbieri (https://github.com/lucabrbi). SPDX-License-Identifier: CPAL-1.0. Keep this credit visible wherever this is used.
 // Records where the text sits on each cited page, so the app can draw the page's real layout without copying its words.
 // Usage (Mac): osascript -l JavaScript tools/page-layouts.js data/records.json .sources data/page-layouts.json
 // Each run of text becomes [left, top, width, height] in thousandths of the page.

@@ -1,3 +1,4 @@
+// © 2026 Luca Barbieri (https://github.com/lucabrbi). SPDX-License-Identifier: CPAL-1.0. Keep this credit visible wherever this is used.
 (() => {
   const F = globalThis.FRD, read = id => JSON.parse(document.getElementById(id).textContent), data = read('data'), pages = read('pages');
   const $ = s => document.querySelector(s), main = $('#main'), KEY = 'flood-review-desk.notes';
@@ -92,6 +93,7 @@
         <div><dt>Closed means closed</dt><dd>Nothing is marked as complete unless a source says so in words. None of the seven are.</dd></div>
         <div><dt>Gaps stay modest</dt><dd>A gap says what we did not find, in which sources, and up to what date.</dd></div>
         <div><dt>Notes stay yours</dt><dd>Questions and notes stay in this browser. The page sends nothing anywhere.</dd></div></dl></section>
+      <section class="credit" aria-labelledby="ch"><h2 id="ch">Created by <span>Luca Barbieri</span></h2><div><p>© 2026 Luca Barbieri. Built from public documents.</p><p>You can use, change and share it, but my name, copyright line and link must stay clearly visible on screen. This is a condition of the licence.</p><p><a class="button" href="https://github.com/lucabrbi" target="_blank" rel="noopener author">github.com/lucabrbi</a></p></div></section>
       <footer class="foot"><p>Streets and water © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Ground height © Environment Agency copyright and/or database right 2015, all rights reserved, by way of <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a>.</p><p>Independent demo. Not a council service, and not for use in an emergency.</p></footer>`;
     $('#toqueue').addEventListener('click', e => { e.preventDefault(); $('#queue').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); $('#qh').focus({ preventScroll: true }); });
     wireModel();
@@ -182,7 +184,7 @@
       <section><h2>${F.evidenceHeading(r)}</h2>${b.evidence.length ? `<ul>${b.evidence.map(li).join('')}</ul>` : ''}<p>${esc(b.gap)} ${esc(b.closure)}</p></section>
       ${b.note ? `<section><h2>Officer's notes</h2><p class="pre">${esc(b.note)}</p></section>` : ''}
       <section class="src"><h2>Where to find each passage</h2><ol>${b.sources.map(s => `<li id="src${s.ref}" tabindex="-1">“${esc(s.quote)}”. ${esc(s.citation)}. <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url)}</a></li>`).join('')}</ol></section>
-      <footer>Evidence checked to ${esc(b.cutoff)}. ${esc(b.notReviewed)} Prepared with Flood Review Desk, an independent demo. Not a council document.</footer></article></div>`;
+      <footer>Evidence checked to ${esc(b.cutoff)}. ${esc(b.notReviewed)} Not a council document. <strong>Prepared with Flood Review Desk, created by Luca Barbieri</strong>, <a href="https://github.com/lucabrbi" target="_blank" rel="noopener author">github.com/lucabrbi</a>.</footer></article></div>`;
     $('#print').addEventListener('click', () => print());
     $('#sheet').addEventListener('click', e => { const n = e.target.dataset?.src; if (!n) return; e.preventDefault(); $(`#src${n}`).focus(); });
     const sheet = $('#sheet'), probe = sheet.cloneNode(true); probe.className = 'a4 probe'; probe.removeAttribute('id'); probe.querySelectorAll('[id]').forEach(x => x.removeAttribute('id')); probe.setAttribute('aria-hidden', 'true'); probe.inert = true;
