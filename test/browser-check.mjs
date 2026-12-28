@@ -1,0 +1,97 @@
+// Opens the built file offline in a real Chrome, checks saving, printing, narrow screens and the keyboard path.
+// Usage: node test/browser-check.mjs [output folder] [part ...]   (needs Google Chrome; set CHROME to use another path)
+// Parts: keyboard, saving, relief, flat, access, print-draft, print-full, widths. "access" needs AXE=/path/to/axe.min.js. Each starts its own Chrome, so parts can run side by side.
+import { spawn } from 'node:child_process';
+import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os'; import { join } from 'node:path';
+import assert from 'node:assert/strict';
+const root = new URL('..', import.meta.url), url = new URL('flood-review-desk.html', root).href;
+const parts = process.argv.slice(3), wants = p => !parts.length || parts.includes(p);
+const out = process.argv[2] || join(tmpdir(), 'flood-desk-check'); mkdirSync(out, { recursive: true });
+const profile = mkdtempSync(join(tmpdir(), 'flood-chrome-'));
+const chrome = spawn(process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', ...(parts.includes('flat') ? ['--disable-3d-apis'] : ['--enable-unsafe-swiftshader']), 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+const ws = await new Promise((ok, no) => { let b = ''; chrome.stderr.on('data', d => { b += d; const m = /ws:\/\/\S+/.exec(b); if (m) ok(m[0]); }); setTimeout(() => no(new Error('Chrome did not start')), 20000); });
+const page = (await (await fetch(`http://${new URL(ws).host}/json/list`)).json()).find(t => t.type === 'page');
+const sock = new WebSocket(page.webSocketDebuggerUrl); await new Promise(r => { sock.onopen = r; });
+let n = 0; const wait = new Map(), problems = [];
+sock.onmessage = e => { const m = JSON.parse(e.data); if (m.id) { const [ok, no] = wait.get(m.id); m.error ? no(new Error(m.error.message)) : ok(m.result); }
+  if (m.method === 'Runtime.exceptionThrown') problems.push(m.params.exceptionDetails.exception?.description);
+  if (m.method === 'Network.requestWillBeSent' && !/^(file|data|blob):/.test(m.params.request.url)) problems.push('network request: ' + m.params.request.url); };
+const send = (method, params = {}) => new Promise((ok, no) => { wait.set(++n, [ok, no]); sock.send(JSON.stringify({ id: n, method, params })); });
+const js = async x => { const r = await send('Runtime.evaluate', { expression: x, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description); return r.result.value; };
+const nap = ms => new Promise(r => setTimeout(r, ms));
+const open = async h => { await send('Page.navigate', { url: 'about:blank' }); await send('Page.navigate', { url: url + h });
+  for (let i = 0; i < 100; i++) { await nap(25); if (await js(`document.readyState === 'complete' && !!document.querySelector('main h1')`).catch(() => false)) return; } throw new Error('Page did not open: ' + h); };
+const size = (width, height, mobile = false) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
+const shot = async f => writeFileSync(join(out, f), Buffer.from((await send('Page.captureScreenshot')).data, 'base64'));
+const key = async (k, code, text) => { for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key: k, code: k, windowsVirtualKeyCode: code, ...(type === 'keyDown' && text ? { text } : {}) }); await nap(40); };
+const check = async (part, name, f) => { if (part && !wants(part)) return; await f(); console.log('ok   ' + name); };
+try {
+  await send('Page.enable'); await send('Runtime.enable'); await send('Network.enable');
+  await send('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  await size(1440, 900); await open('#/');
+  await check('', 'opens offline with seven records', async () => assert.equal(await js(`document.querySelectorAll('.row').length`), 7));
+  await check('keyboard', 'keyboard alone reaches a record, a passage and the brief', async () => {
+    const focus = async (test, max = 60) => { for (let i = 0; i < max; i++) { await key('Tab', 9); if (await js(`document.activeElement.matches(${JSON.stringify(test)})`)) return; } throw new Error('Tab never reached ' + test); };
+    await focus('.row[href="#/RBKC-01"]'); await key('Enter', 13, '\r'); await nap(200); assert.equal(await js('location.hash'), '#/RBKC-01');
+    assert.equal(await js('document.activeElement.tagName'), 'H1');
+    await focus('[data-claim="AR25-three"]'); await key('Enter', 13, '\r'); assert.match(await js(`document.querySelector('#passage').innerText`), /three occasions/);
+    await focus('#question'); await focus('a[href$="/brief"]'); await key('Enter', 13, '\r'); await nap(200); assert.equal(await js('location.hash'), '#/RBKC-01/brief');
+  });
+  await check('relief', 'the relief draws, reads ground height and turns', async () => {
+    await open('#/'); await nap(400); assert.equal(await js(`document.querySelector('#turn').hidden`), false);
+    const at = async (x, y) => { await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y }); await nap(60); return js(`document.querySelector('#reading').textContent`); };
+    await js(`document.querySelector('#above').click()`); await nap(300);
+    const read = []; for (const [x, y] of [[760, 400], [830, 440], [900, 480]]) read.push(await at(x, y));
+    const m = read.map(t => /^Ground (-?\d+) m above sea level at (51\.\d+)° N, (0\.\d+)° W$/.exec(t)).filter(Boolean); assert.ok(m.length >= 2, read.join(' | '));
+    assert.ok(Number(m[0][2]) > Number(m.at(-1)[2]), 'further down the screen should be further south'); await shot('relief-above.png');
+  });
+  await check('flat', 'without WebGL the flat street map is shown instead', async () => {
+    assert.equal(await js(`document.querySelector('#turn').hidden`), true); assert.match(await js(`document.querySelector('#reading').textContent`), /For location only/);
+    assert.ok(await js(`(()=>{const c=document.querySelector('#model canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]>200)n++;return n})()`) > 5000); await shot('flat.png');
+  });
+  await check('saving', 'a link can point at one passage', async () => { await open('#/RBKC-07/ADD25-785'); assert.match(await js(`document.querySelector('blockquote').textContent`), /785 properties/); await open('#/'); });
+  if (wants('access') && !process.env.AXE) console.log('skip accessibility scan: set AXE to the path of axe.min.js');
+  else await check('access', 'axe finds no accessibility problems on any screen', async () => {
+    const { readFileSync } = await import('node:fs'), axe = readFileSync(process.env.AXE, 'utf8'), bad = [];
+    for (const [w, h] of [[1440, 900], [390, 844]]) for (const p of ['#/', '#/RBKC-01', '#/RBKC-07/WEB26-500', '#/RBKC-01/brief']) { await size(w, h); await open(p); await js(axe + ';0');
+      const r = await js(`axe.run().then(r=>r.violations.map(v=>v.id+': '+v.nodes.map(n=>n.target.join(' ')).slice(0,4).join(', ')))`); if (r.length) bad.push(`${w} ${p} ${r.join('; ')}`); }
+    assert.deepEqual(bad, []);
+  });
+  await check('saving', 'question, versions and unsaved changes survive a reload', async () => {
+    await open('#/RBKC-01');
+    const type = q => js(`{const q=document.querySelector('#question');q.value=${JSON.stringify(q)};q.dispatchEvent(new Event('input',{bubbles:true}))}`);
+    await type('  '); await js(`document.querySelector('#form').requestSubmit()`);
+    assert.match(await js(`document.querySelector('#qerror').textContent`), /Nothing was saved/); assert.equal(await js(`document.querySelectorAll('.versions li').length`), 0);
+    await type('First version?'); assert.equal(await js(`document.querySelector('#qerror').textContent`), ''); await js(`document.querySelector('#form').requestSubmit()`);
+    await type('Second version <b>?'); await js(`document.querySelector('#form').requestSubmit()`); await type('Unsaved text');
+    await open('#/RBKC-01');
+    assert.equal(await js(`document.querySelector('#question').value`), 'Unsaved text'); assert.equal(await js(`document.querySelectorAll('.versions li').length`), 2);
+    await open('#/RBKC-01/brief'); assert.equal(await js(`document.querySelector('.q p').textContent`), 'Second version <b>?');
+    await open('#/RBKC-01'); await js(`document.querySelector('[data-restore="0"]').click()`); assert.equal(await js(`document.querySelectorAll('.versions li').length`), 3);
+  });
+  for (const full of [false, true]) await check(full ? 'print-full' : 'print-draft', `every brief prints on one A4 page (${full ? 'longest allowed text' : 'draft question'})`, async () => {
+    const ids = await js(`JSON.parse(document.getElementById('data').textContent).records.map(r=>r.id)`), bad = [], spares = [];
+    const words = len => 'Which organisation confirmed that the warning reached every school in time? '.repeat(9).slice(0, len);
+    for (const id of ids) {
+      await js(`localStorage.clear()`);
+      if (full) await js(`localStorage.setItem('flood-review-desk.notes', ${JSON.stringify(JSON.stringify({ version: 1, records: { [id]: { draft: null, versions: [{ at: '2026-12-28T10:00:00.000Z', question: words(300), note: words(200), meeting: 'Environment Select Committee, date to be confirmed' }] } } }))})`);
+      await open(`#/${id}/brief`);
+      const pdf = Buffer.from((await send('Page.printToPDF', { preferCSSPageSize: true, printBackground: false })).data, 'base64');
+      const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page\b(?!s)/g) || []).length, fits = await js(`document.querySelector('#fit').textContent`);
+      const spare = await js(`(()=>{const p=document.querySelector('#sheet').cloneNode(true);p.className='a4 probe';document.body.append(p);const b=p.getBoundingClientRect(),l=p.lastElementChild.getBoundingClientRect();p.remove();return Math.round((b.bottom-l.bottom)/3.78)})()`);
+      spares.push(spare); if (pages !== 1 || !/Fits on one/.test(fits)) bad.push(`${id}: ${pages} pages, "${fits}", ${spare}mm spare`);
+      writeFileSync(join(out, `${id}${full ? '-full' : ''}.pdf`), pdf);
+    }
+    assert.deepEqual(bad, []); console.log(`     smallest space left: ${Math.min(...spares)} mm`);
+  });
+  await check('widths', 'no sideways scrolling at 320, 390, 768, 1024 and 1440 pixels', async () => {
+    for (const w of [320, 390, 768, 1024, 1440]) for (const h of ['#/', '#/RBKC-01', '#/RBKC-07', '#/RBKC-01/brief']) { await size(w, 850, w < 700); await open(h);
+      const over = await js('document.documentElement.scrollWidth - innerWidth'); assert.ok(over <= 0, `${w}px ${h} overflows by ${over}`);
+      if ([390, 1440].includes(w)) await shot(`${w}-${h.replace(/\W+/g, '_')}.png`); }
+  });
+  await check('', 'no script errors and no network requests', async () => assert.deepEqual(problems, []));
+  console.log('Screenshots and PDFs: ' + out);
+} catch (e) { console.error('FAIL ' + e.message); process.exitCode = 1; }
+finally { sock.close(); const gone = new Promise(r => chrome.once('exit', r)); chrome.kill(); await Promise.race([gone, nap(4000)]); try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* temporary folder */ } process.exit(); }

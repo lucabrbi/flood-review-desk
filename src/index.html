@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Follow a flood recommendation to its latest public evidence, then print a one-page committee brief with exact page references.">
+<title>Flood Review Desk</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23fff' d='M0 0h32v32H0z'/%3E%3Cpath d='M8 4h4v24H8zM12 4h12v5H12zM12 13.500h12v5H12zM12 23h12v5H12z'/%3E%3C/svg%3E">
+<style>/*STYLES*/</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="#/"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M0 0h32v32H0z"/><path d="M8 4h4v24H8zM12 4h12v5H12zM12 13.500h12v5H12zM12 23h12v5H12z"/></svg>Flood Review Desk</a>
+  <p class="demo">Independent demo built from public documents. Not a council service.</p>
+  <div class="tools">
+    <button type="button" id="csv">Download register (CSV)</button>
+    <button type="button" id="backup">Back up my notes</button>
+    <button type="button" id="restore">Load notes</button>
+    <input type="file" id="file" accept="application/json,.json" aria-label="Notes file" hidden>
+  </div>
+</header>
+<p id="alert" class="alert" role="alert" hidden></p>
+<main id="main" tabindex="-1"></main>
+<p id="live" class="sr" role="status"></p>
+<noscript><p class="alert">Flood Review Desk needs JavaScript. It runs only on this computer and sends nothing anywhere.</p></noscript>
+<script type="application/json" id="data">/*DATA*/</script>
+<script type="application/json" id="pages">/*PAGES*/</script>
+<script type="application/json" id="relief">/*RELIEF*/</script>
+<script>/*CORE*/</script>
+<script>/*MODEL*/</script>
+<script>/*APP*/</script>
+</body>
+</html>

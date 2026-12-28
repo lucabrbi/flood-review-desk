@@ -1,0 +1,753 @@
+{
+  "case": {
+    "title": "Kensington and Chelsea",
+    "event": "12 July 2021 flood",
+    "cutoff": "2026-12-28",
+    "cutoffLabel": "28 December 2026",
+    "notReviewed": "Environment Select Committee papers after 24 November 2025, and the Multi-Agency Flood Plan itself, were not reviewed.",
+    "counts": [
+      { "claim": "S19-340", "value": 340, "shown": "At least 340", "what": "flooded internally" },
+      { "claim": "WEB26-500", "value": 500, "shown": "Over 500", "what": "flooded" },
+      { "claim": "ESC25-600", "value": 600, "shown": "Over 600", "what": "appeared to be affected" },
+      { "claim": "ADD25-785", "value": 785, "shown": "785", "what": "affected" }
+    ]
+  },
+  "sources": {
+    "S19": {
+      "publisher": "Royal Borough of Kensington and Chelsea",
+      "author": "JBA Consulting",
+      "title": "Section 19 Flood Investigation: 12 July 2021, Final Technical Report",
+      "short": "2022 investigation",
+      "date": "June 2022",
+      "sort": "2022-06",
+      "period": "The 12 July 2021 flood",
+      "url": "https://www.rbkc.gov.uk/sites/default/files/media/documents/Royal%20Borough%20of%20Kensington%20and%20Chelsea%20Section%2019%20Flood%20Investigation%2012%20July%202021.pdf",
+      "sha256": "e458f0f253402b6094faf06680862bb14d683c67689c367f75707ec81e136a50",
+      "pages": 108,
+      "printUrl": "https://www.rbkc.gov.uk/media/document/chelsea-section-19-flood-investigation-12-july-2021---final-technical-report"
+    },
+    "AR25": {
+      "publisher": "Royal Borough of Kensington and Chelsea",
+      "title": "Local Flood Risk Management Strategy: Annual Review 2025",
+      "short": "Annual Review 2025",
+      "date": "February 2025",
+      "sort": "2025-02",
+      "period": "First monitoring period, described as \"the last 12 months\"",
+      "url": "https://www.rbkc.gov.uk/media/document/annual-review-2025",
+      "sha256": "ddd197e5cb1db1a78f59c0c219ce47375aee29fcc1326219d597a3149a219005",
+      "pages": 10
+    },
+    "ESC25": {
+      "publisher": "Royal Borough of Kensington and Chelsea",
+      "title": "Flood Risk Management Update, Environment Select Committee, 23 October 2025",
+      "short": "Committee report, Oct 2025",
+      "date": "23 October 2025",
+      "sort": "2025-10-23",
+      "period": "First 18 months of the 2024 to 2030 strategy",
+      "url": "https://rbkc.moderngov.co.uk/committees/documents/s29883/25-10-23%20Flood%20Risk%20ESC%20Report.pdf",
+      "sha256": "c26b07183aaf41928b8d321fb1d9ab5188d15bc7abdfa7a099701941d027a34f",
+      "pages": 18
+    },
+    "ADD25": {
+      "publisher": "Royal Borough of Kensington and Chelsea",
+      "author": "JBA Consulting",
+      "title": "Section 19 Flood Investigation: 12 July 2021, Addendum (2025 update)",
+      "short": "Investigation addendum",
+      "date": "October 2025",
+      "dateNote": "Cover date. The report says work ran from July to November 2025. Online publication date not stated.",
+      "sort": "2025-10",
+      "period": "The 12 July 2021 flood",
+      "url": "https://www.rbkc.gov.uk/sites/default/files/media/documents/rbkc-section-19-flood-investigation-12-july-2021.pdf",
+      "sha256": "464e99b36336aa6cba50059129cbde97045e1f406d138fe81de6a790c7b6f2b1",
+      "pages": 25,
+      "printUrl": "https://www.rbkc.gov.uk/media/document/rbkc-section-19-flood-investigation-12-july-2021-addendum-2025-update"
+    },
+    "NOV25": {
+      "publisher": "Royal Borough of Kensington and Chelsea",
+      "title": "Environment Select Committee reports pack, 24 November 2025",
+      "short": "Committee pack, Nov 2025",
+      "date": "24 November 2025",
+      "sort": "2025-11-24",
+      "period": "Minutes of 23 October 2025 and the action tracker",
+      "url": "https://rbkc.moderngov.co.uk/committees/documents/g4118/Public%20reports%20pack%2024th-Nov-2025%2018.30%20Environment%20Select%20Committee.pdf?T=10",
+      "sha256": "bddf19ef4dc67fc9d18f3ba80a5d8e9bc0b6db534b8722eebb83e52757953826",
+      "pages": 62
+    },
+    "AR26": {
+      "publisher": "Royal Borough of Kensington and Chelsea",
+      "title": "Local Flood Risk Management Strategy: Annual Review 2026",
+      "short": "Annual Review 2026",
+      "date": "February 2026",
+      "sort": "2026-02",
+      "period": "2025/26, with alerts over \"the last 12 months\"",
+      "url": "https://www.rbkc.gov.uk/sites/default/files/media/documents/local-flood-risk-management-strategy-annual-review-2026.pdf",
+      "sha256": "0815e9357f85a5c8455ca0259ee430e67ab7db932d22de4c2fd5463e11f73009",
+      "pages": 10
+    },
+    "WEB26": {
+      "publisher": "Royal Borough of Kensington and Chelsea",
+      "title": "July 2021 flooding event (web page)",
+      "short": "Council web page",
+      "date": "Last updated 29 October 2026",
+      "sort": "2026-10-29",
+      "period": "The 12 July 2021 flood",
+      "url": "https://www.rbkc.gov.uk/environment/flooding-and-extreme-weather/july-2021-flooding-event"
+    }
+  },
+  "alsoReviewed": [
+    {
+      "title": "Local Flood Risk Management Strategy Action Plan, January 2024",
+      "url": "https://www.rbkc.gov.uk/media/document/action-plan-2024"
+    },
+    {
+      "title": "Environment Select Committee reports pack, 23 October 2025",
+      "url": "https://rbkc.moderngov.co.uk/committees/documents/g4308/Public%20reports%20pack%2023rd-Oct-2025%2018.30%20Environment%20Select%20Committee.pdf?T=10"
+    }
+  ],
+  "records": [
+    {
+      "id": "RBKC-01",
+      "title": "Flood forecasting and who gets the alerts",
+      "origin": "Investigation recommendation",
+      "leads": [
+        "RBKC"
+      ],
+      "ownerAsWritten": "RBKC (in progress)",
+      "ownerNote": "That wording is from June 2022. No co-lead is listed.",
+      "recommendation": "S19-forecast",
+      "claims": [
+        {
+          "id": "S19-forecast",
+          "kind": "recommendation",
+          "source": "S19",
+          "pdfPage": 7,
+          "printedPage": "vi",
+          "section": "Executive summary, recommendations table",
+          "quote": "Develop and implement an independent forecasting system for surface water flooding",
+          "says": "The council should develop and run its own forecasting system for surface water flooding.",
+          "caution": "Section 10.6 (PDF page 96) makes the same recommendation. It is limited to surface water flooding.",
+          "box": [
+            0.178,
+            0.376,
+            0.503,
+            0.029
+          ],
+          "pageSize": [
+            595,
+            842
+          ]
+        },
+        {
+          "id": "AR25-three",
+          "kind": "evidence",
+          "source": "AR25",
+          "pdfPage": 8,
+          "printedPage": "8",
+          "section": "3. Incident Summary",
+          "quote": "sent alerts internally on three occasions over the last 12 months",
+          "says": "The council's warning system sent internal alerts on three occasions: 28 April, 1 August and 1 October 2024.",
+          "caution": "This counts occasions, not messages. The source does not say who received the alerts.",
+          "box": [
+            0.095,
+            0.288,
+            0.569,
+            0.016
+          ],
+          "pageSize": [
+            595,
+            842
+          ]
+        },
+        {
+          "id": "AR25-share",
+          "kind": "evidence",
+          "source": "AR25",
+          "pdfPage": 9,
+          "printedPage": "9",
+          "section": "3. Incident Summary, recommendation 3",
+          "quote": "Set out the mechanism for alerts from the system to be shared more widely",
+          "says": "The review separately recommended setting out how alerts would be shared more widely, as part of the Multi-Agency Flood Plan review.",
+          "caution": "No lead or deadline is given for this recommendation.",
+          "box": [
+            0.156,
+            0.591,
+            0.727,
+            0.035
+          ],
+          "pageSize": [
+            595,
+            842
+          ]
+        },
+        {
+          "id": "ESC25-system",
+          "kind": "evidence",
+          "source": "ESC25",
+          "pdfPage": 4,
+          "printedPage": "4",
+          "section": "Action FRC.10, rated Green",
+          "quote": "System in place since June 2022.",
+          "says": "The council reported that its flash flood warning system had been in place since June 2022.",
+          "caution": "The action also covers exploring wider distribution of warnings. The comment does not report on that part.",
+          "box": [
+            0.636,
+            0.465,
+            0.224,
+            0.031
+          ],
+          "pageSize": [
+            595,
+            842
+          ]
+        },
+        {
+          "id": "AR26-plan",
+          "kind": "evidence",
+          "source": "AR26",
+          "pdfPage": 3,
+          "printedPage": "3",
+          "section": "2.1 Flood Resilient Communities",
+          "quote": "adopted a new Multi-Agency Flood Plan following a complete revision",
+          "says": "The Borough Resilience Forum had adopted the revised Multi-Agency Flood Plan.",
+          "caution": "The review does not say whether the plan sets out how alerts are shared.",
+          "box": [
+            0.156,
+            0.455,
+            0.73,
+            0.035
+          ],
+          "pageSize": [
+            595,
+            842
+          ]
+        },
+        {
+          "id": "AR26-two",
+          "kind": "evidence",
+          "source": "AR26",
+          "pdfPage": 9,
+          "printedPage": "9",
+          "section": "3. Incident Summary",
+          "quote": "sent alerts internally on two occasions over the last 12 months",
+          "says": "The system sent internal alerts on two occasions: 2 May and 29 August 2025.",
+          "caution": "This covers a different 12 months from the three occasions in 2024.",
+          "box": [
+            0.095,
+            0.284,
+            0.555,
+            0.016
+          ],
+          "pageSize": [
+            595,
+            842
+          ]
+        }
+      ],
+      "briefClaims": [
+        "AR25-three",
+        "AR25-share",
+        "AR26-plan",
+        "AR26-two"
+      ],
+      "gapTopic": "whether the adopted flood plan sets out who receives the alerts",
+      "question": "The revised Multi-Agency Flood Plan has been adopted. Does it set out how the council's flood alerts are shared more widely, as the February 2025 review recommended, and who receives them now?",
+      "closure": null,
+      "status": "Green for action FRC.10, 23 October 2025"
+    },
+    {
+      "id": "RBKC-02",
+      "title": "Raising the warning threshold",
+      "origin": "Annual Review 2025 recommendation",
+      "leads": [],
+      "ownerAsWritten": "Not stated",
+      "ownerNote": "The review names no lead for this recommendation.",
+      "recommendation": "AR25-threshold",
+      "claims": [
+        {
+          "id": "AR25-threshold",
+          "kind": "recommendation",
+          "source": "AR25",
+          "pdfPage": 9,
+          "printedPage": "9",
+          "section": "3. Incident Summary, recommendation 2",
+          "quote": "justifies a minor increase in the threshold at which warnings are provided",
+          "says": "The review said the three 2024 warnings led to no flooding, and that this justified raising the warning threshold slightly.",
+          "caution": "This came from the 2025 review, not from the flood investigation.",
+          "box": [
+            0.156,
+            0.553,
+            0.693,
+            0.035
+          ],
+          "pageSize": [
+            595,
+            842
+          ]
+        },
+        {
+          "id": "AR25-localised",
+          "kind": "evidence",
+          "source": "AR25",
+          "pdfPage": 9,
+          "printedPage": "9",
+          "section": "3. Incident Summary",
+          "quote": "not sufficient to trigger any of the Borough-wide or local warnings",
+          "says": "Water affected two schools and a block of flats on three dates in September 2024. The review said the rain was too localised to trigger a warning.",
+          "caution": "The causes differed. One school was affected by a roof leak during heavy rain.",
+          "box": [
+            0.095,
+            0.4,
+            0.763,
+            0.035
+          ],
+          "pageSize": [
+            595,
+            842
+          ]
+        },
+        {
+          "id": "AR25-points",
+          "kind": "evidence",
+          "source": "AR25",
+          "pdfPage": 9,
+          "printedPage": "9",
+          "section": "3. Incident Summary, recommendation 1",
+          "quote": "should be added as points within the system",
+          "says": "The same review recommended adding key sites, such as schools, hospitals and underground stations, so that localised warnings could be generated.",
+          "caution": "No lead or deadline is given.",
+          "box": [
+            0.156,
+            0.496,
+            0.7,
+            0.054
+          ],
+          "pageSize": [
+            595,
+            842
+          ]
+        }
+      ],
+      "briefClaims": [
+        "AR25-localised",
+        "AR25-points"
+      ],
+      "gapTopic": "whether the threshold was raised or the key sites were added",
+      "question": "Has the warning threshold been raised, and have schools, hospitals and underground stations been added to the system so that very localised rain triggers a warning?",
+      "closure": null,
+      "status": "Not stated"
+    },
+    {
+      "id": "RBKC-03",
+      "title": "Reviewing the Multi-Agency Flood Plan",
+      "origin": "Investigation recommendation",
+      "leads": [
+        "RBKC"
+      ],
+      "ownerAsWritten": "RBKC (in progress)",
+      "ownerNote": "That wording is from June 2022. No co-lead is listed.",
+      "recommendation": "S19-plan",
+      "claims": [
+        {
+          "id": "S19-plan",
+          "kind": "recommendation",
+          "source": "S19",
+          "pdfPage": 7,
+          "printedPage": "vi",
+          "section": "Executive summary, recommendations table",
+          "quote": "Review and update Multi-Agency Flood Plan",
+          "says": "The council should review and update the Multi-Agency Flood Plan, then review it every year and after any flood.",
+          "caution": "",
+          "box": [
+            0.178,
+            0.582,
+            0.501,
+            0.029
+          ],
+          "pageSize": [
+            595,
+            842
+          ]
+        },
+        {
+          "id": "ESC25-plan",
+          "kind": "evidence",
+          "source": "ESC25",
+          "pdfPage": 5,
+          "printedPage": "5",
+          "section": "Action FRC.15, rated Green",
+          "quote": "comprehensive update awaiting adoption by Borough Resilience Forum",
+          "says": "The council reported that the annual review was complete and a full update was waiting to be adopted.",
+          "caution": "Page 6 of the same report proposed adoption in October 2025.",
+          "box": [
+            0.636,
+            0.105,
+            0.223,
+            0.063
+          ],
+          "pageSize": [
+            595,
+            842
+          ]
+        },
+        {
+          "id": "AR26-plan2",
+          "kind": "evidence",
+          "source": "AR26",
+          "pdfPage": 3,
+          "printedPage": "3",
+          "section": "2.1 Flood Resilient Communities",
+          "quote": "adopted a new Multi-Agency Flood Plan following a complete revision",
+          "says": "The Borough Resilience Forum had adopted the revised plan.",
+          "caution": "The adoption date is not stated. Adoption does not show that the yearly review is happening.",
+          "box": [
+            0.156,
+            0.455,
+            0.73,
+            0.035
+          ],
+          "pageSize": [
+            595,
+            842
+          ]
+        }
+      ],
+      "briefClaims": [
+        "ESC25-plan",
+        "AR26-plan2"
+      ],
+      "gapTopic": "the adoption date, or a yearly review of the adopted plan",
+      "question": "On what date was the revised Multi-Agency Flood Plan adopted, and when is its first yearly review due?",
+      "closure": null,
+      "status": "Green for action FRC.15, 23 October 2025"
+    },
+    {
+      "id": "RBKC-04",
+      "title": "One clear way to report flooding",
+      "origin": "Investigation recommendation",
+      "leads": [
+        "RBKC",
+        "Thames Water",
+        "Wider London Boroughs"
+      ],
+      "ownerAsWritten": "RBKC, Thames Water and wider London Boroughs",
+      "ownerNote": "Shared between all three. No single lead is named.",
+      "recommendation": "S19-reporting",
+      "claims": [
+        {
+          "id": "S19-reporting",
+          "kind": "recommendation",
+          "source": "S19",
+          "pdfPage": 7,
+          "printedPage": "vi",
+          "section": "Executive summary, recommendations table",
+          "quote": "Work together to streamline and triage the flood reporting process",
+          "says": "The council, Thames Water and other London boroughs should simplify how flooding is reported and sorted.",
+          "caution": "",
+          "box": [
+            0.178,
+            0.43,
+            0.494,
+            0.029
+          ],
+          "pageSize": [
+            595,
+            842
+          ]
+        },
+        {
+          "id": "ESC25-reporting",
+          "kind": "evidence",
+          "source": "ESC25",
+          "pdfPage": 13,
+          "printedPage": "13",
+          "section": "Action WT.14, rated Amber",
+          "quote": "Limited progress on joint flood reporting system",
+          "says": "The council reported that Thames Water had gone back to paper flood reports, and that a joint London system had made limited progress.",
+          "caution": "",
+          "box": [
+            0.636,
+            0.105,
+            0.224,
+            0.079
+          ],
+          "pageSize": [
+            595,
+            842
+          ]
+        },
+        {
+          "id": "NOV25-form",
+          "kind": "evidence",
+          "source": "NOV25",
+          "pdfPage": 4,
+          "printedPage": "4",
+          "section": "Minutes of 23 October 2025, item 4",
+          "quote": "a flood reporting form had now been created",
+          "says": "Officers told the committee that a flood reporting form was available on the council's website, and that its data could be shared with partners.",
+          "caution": "This is the council's own form, not the joint system.",
+          "box": [
+            0.253,
+            0.79,
+            0.659,
+            0.032
+          ],
+          "pageSize": [
+            595,
+            842
+          ]
+        }
+      ],
+      "briefClaims": [
+        "ESC25-reporting",
+        "NOV25-form"
+      ],
+      "gapTopic": "a joint reporting system or a date for one",
+      "question": "Which organisation is leading the joint flood reporting system, and when will residents be able to report a flood once rather than separately to the council and Thames Water?",
+      "closure": null,
+      "status": "Amber for action WT.14, 23 October 2025"
+    },
+    {
+      "id": "RBKC-05",
+      "title": "Gully cleaning at flooding hotspots",
+      "origin": "Investigation recommendation",
+      "leads": [
+        "RBKC"
+      ],
+      "ownerAsWritten": "RBKC",
+      "ownerNote": "No co-lead is listed.",
+      "recommendation": "S19-gully",
+      "claims": [
+        {
+          "id": "S19-gully",
+          "kind": "recommendation",
+          "source": "S19",
+          "pdfPage": 7,
+          "printedPage": "vi",
+          "section": "Executive summary, recommendations table",
+          "quote": "Consider increasing frequency of highway gully cleaning in flooding hotspots",
+          "says": "The council should consider cleaning road gullies more often where flooding is common.",
+          "caution": "The wording is \"consider\". It does not require more cleaning.",
+          "box": [
+            0.178,
+            0.528,
+            0.495,
+            0.029
+          ],
+          "pageSize": [
+            595,
+            842
+          ]
+        },
+        {
+          "id": "ESC25-gully",
+          "kind": "evidence",
+          "source": "ESC25",
+          "pdfPage": 9,
+          "printedPage": "9",
+          "section": "Action AP.23, rated Green",
+          "quote": "Annual review undertaken.",
+          "says": "The council reported that it had carried out its yearly review of the gully cleaning schedule.",
+          "caution": "The source does not say whether cleaning became more frequent anywhere.",
+          "box": [
+            0.636,
+            0.458,
+            0.219,
+            0.015
+          ],
+          "pageSize": [
+            595,
+            842
+          ]
+        },
+        {
+          "id": "AR26-gully",
+          "kind": "evidence",
+          "source": "AR26",
+          "pdfPage": 9,
+          "printedPage": "9",
+          "section": "3. Incident Summary",
+          "quote": "an additional highway gully installed to provide additional protection",
+          "says": "After flooding on 31 October 2025, linked to heavy rain and autumn leaf fall, the council added one road gully.",
+          "caution": "This is a new gully at one location, not a change to the cleaning schedule.",
+          "box": [
+            0.095,
+            0.61,
+            0.76,
+            0.054
+          ],
+          "pageSize": [
+            595,
+            842
+          ]
+        }
+      ],
+      "briefClaims": [
+        "ESC25-gully",
+        "AR26-gully"
+      ],
+      "gapTopic": "a change in how often hotspot gullies are cleaned",
+      "question": "Did the yearly review change how often gullies are cleaned at the known flooding hotspots, and does the schedule allow for autumn leaf fall?",
+      "closure": null,
+      "status": "Green for action AP.23, 23 October 2025"
+    },
+    {
+      "id": "RBKC-06",
+      "title": "Thames Water sharing sewer forecasts",
+      "origin": "Investigation recommendation",
+      "leads": [
+        "Thames Water"
+      ],
+      "ownerAsWritten": "Thames Water",
+      "ownerNote": "No co-lead is listed.",
+      "recommendation": "S19-sewer",
+      "claims": [
+        {
+          "id": "S19-sewer",
+          "kind": "recommendation",
+          "source": "S19",
+          "pdfPage": 7,
+          "printedPage": "vi",
+          "section": "Executive summary, recommendations table",
+          "quote": "Share sewer forecasts with other RMAs",
+          "says": "Thames Water should share its sewer forecasts with the other organisations responsible for managing flood risk.",
+          "caution": "RMAs are risk management authorities, such as councils and the Environment Agency.",
+          "box": [
+            0.178,
+            0.411,
+            0.331,
+            0.014
+          ],
+          "pageSize": [
+            595,
+            842
+          ]
+        }
+      ],
+      "briefClaims": [],
+      "gapTopic": "Thames Water sharing its sewer forecasts",
+      "question": "Does Thames Water now share its sewer forecasts with the council, and are they used alongside the council's own warning system?",
+      "closure": null,
+      "status": "Not stated"
+    },
+    {
+      "id": "RBKC-07",
+      "title": "How many properties were flooded",
+      "origin": "Committee request, 23 October 2025",
+      "leads": [
+        "RBKC"
+      ],
+      "ownerAsWritten": "Principal Flood and Water Management Officer",
+      "ownerNote": "Named by job title in the committee's action tracker.",
+      "recommendation": "NOV25-addendum",
+      "claims": [
+        {
+          "id": "NOV25-addendum",
+          "kind": "recommendation",
+          "source": "NOV25",
+          "pdfPage": 12,
+          "printedPage": "12",
+          "section": "Action tracker, In progress (Amber)",
+          "quote": "this will be shared upon its publication",
+          "says": "On 23 October 2025 the committee asked to be told when the investigation addendum was published.",
+          "caution": "This status is from November 2025.",
+          "box": [
+            0.297,
+            0.598,
+            0.62,
+            0.27
+          ],
+          "pageSize": [
+            842,
+            595
+          ]
+        },
+        {
+          "id": "S19-340",
+          "kind": "evidence",
+          "source": "S19",
+          "pdfPage": 5,
+          "printedPage": "iv",
+          "section": "Executive summary, Background",
+          "quote": "internal flooding to at least 340 properties",
+          "says": "The investigation counted at least 340 properties flooded internally.",
+          "caution": "This is a minimum figure.",
+          "box": [
+            0.172,
+            0.235,
+            0.634,
+            0.029
+          ],
+          "pageSize": [
+            595,
+            842
+          ]
+        },
+        {
+          "id": "ESC25-600",
+          "kind": "evidence",
+          "source": "ESC25",
+          "pdfPage": 6,
+          "printedPage": "6",
+          "section": "5. Main report",
+          "quote": "appears to be over 600",
+          "says": "The council's committee report said the total number of properties affected appeared to be over 600.",
+          "caution": "The addendum, dated the same month, says 785. Neither document explains the difference.",
+          "box": [
+            0.18,
+            0.475,
+            0.699,
+            0.048
+          ],
+          "pageSize": [
+            595,
+            842
+          ]
+        },
+        {
+          "id": "ADD25-785",
+          "kind": "evidence",
+          "source": "ADD25",
+          "pdfPage": 8,
+          "printedPage": "7",
+          "section": "2.2 Source-pathway-receptor summary",
+          "quote": "785 properties are found to have been affected",
+          "says": "The addendum found that 785 properties were affected.",
+          "caution": "This says \"affected\". The 340 figure is for internal flooding, so the two are not measured the same way.",
+          "box": [
+            0.091,
+            0.474,
+            0.802,
+            0.035
+          ],
+          "pageSize": [
+            595,
+            842
+          ]
+        },
+        {
+          "id": "WEB26-500",
+          "kind": "evidence",
+          "source": "WEB26",
+          "pdfPage": null,
+          "printedPage": null,
+          "section": "Council's Flood Investigation",
+          "quote": "over 500 properties were flooded",
+          "says": "The council's web page says over 500 properties were flooded, on 76 streets.",
+          "caution": "The page links to the addendum but does not use its figure. The date is for the page, not the figure.",
+          "box": null,
+          "pageSize": null
+        }
+      ],
+      "briefClaims": [
+        "S19-340",
+        "ESC25-600",
+        "ADD25-785",
+        "WEB26-500"
+      ],
+      "gapTopic": "the addendum being reported back to the committee",
+      "question": "Published counts range from at least 340 to 785, and the council's web page says over 500. Which figure should the committee use, and how many of those properties flooded internally?",
+      "closure": null,
+      "status": "In progress (Amber), 24 November 2025"
+    }
+  ]
+}
