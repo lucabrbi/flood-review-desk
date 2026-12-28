@@ -1,3 +1,4 @@
+<!-- Pictures use a CDN address so that GitHub serves them from its picture cache. Plain relative paths go through raw.githubusercontent.com, which often fails in Safari. If a picture changes, push it first, then update the commit in its address. -->
 # Flood Review Desk
 
 ## Created by [Luca Barbieri](https://github.com/lucabrbi)
@@ -6,7 +7,7 @@
 
 **Follow a flood recommendation to its latest public evidence, then print a one-page committee brief with exact page references.**
 
-![The opening screen: the borough's ground as a relief model, with four different published property counts marked on a flood gauge](docs/images/opening.jpg)
+[![The opening screen: the borough's ground as a relief model, with four different published property counts marked on a flood gauge](https://cdn.jsdelivr.net/gh/lucabrbi/flood-review-desk@d4ae5fa4a4d54f3464020a2646cdac7edab45caa/docs/images/opening.jpg)](docs/images/opening.jpg)
 
 Council documents give four different numbers of properties for the 12 July 2021 flood in Kensington and Chelsea: at least 340, over 500, over 600 and 785. They do not all measure the same thing, and they sit in four different places.
 
@@ -23,7 +24,7 @@ Download [flood-review-desk.html](flood-review-desk.html) and double-click it. T
 3. Edit the question and choose **Save question**.
 4. Choose **Open the brief**, then **Print or save as PDF**. See a [printed example](docs/sample-brief.pdf).
 
-![One recommendation: evidence on the left, the passage on its page in the middle, the officer's question on the right](docs/images/evidence.jpg)
+[![One recommendation: evidence on the left, the passage on its page in the middle, the officer's question on the right](https://cdn.jsdelivr.net/gh/lucabrbi/flood-review-desk@d4ae5fa4a4d54f3464020a2646cdac7edab45caa/docs/images/evidence.jpg)](docs/images/evidence.jpg)
 
 The dark side is the evidence, which cannot be edited. The white side is what the officer writes.
 
