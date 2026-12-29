@@ -1,0 +1,17 @@
+{"source":"W19","table":"Table 2","what":"flooded internally","smallest":5,"rows":71,"total":261,"stated":254,"minimums":0,"smaller":56,"streets":[
+{"name":"Kilburn Park Road","count":56,"page":17,"x":252,"y":169},
+{"name":"Shirland Road","count":36,"page":18,"x":231,"y":247},
+{"name":"Sutherland Avenue","count":19,"page":18,"x":308,"y":260},
+{"name":"Elgin Avenue","count":10,"page":16,"x":263,"y":240},
+{"name":"Pimlico Road","count":8,"page":18,"x":599,"y":745},
+{"name":"Gloucester Terrace","count":7,"page":17,"x":341,"y":394},
+{"name":"Westbourne Grove","count":7,"page":19,"x":255,"y":407},
+{"name":"Bristol Gardens","count":6,"page":15,"x":305,"y":301},
+{"name":"Westbourne Green","count":6,"page":19,"x":287,"y":310},
+{"name":"Essendine Road","count":5,"page":16,"x":236,"y":229},
+{"name":"Formosa Street","count":5,"page":17,"x":304,"y":293},
+{"name":"Harrow Road","count":5,"page":17,"x":256,"y":330},
+{"name":"Lanhill Road","count":5,"page":18,"x":222,"y":252},
+{"name":"Longmoore Street","count":5,"page":18,"x":700,"y":717},
+{"name":"Saltram Crescent","count":5,"page":18,"x":196,"y":198}
+]}

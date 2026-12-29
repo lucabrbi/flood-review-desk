@@ -1,12 +1,11 @@
 // © 2026 Luca Barbieri (https://github.com/lucabrbi). SPDX-License-Identifier: CPAL-1.0. Keep this credit visible wherever this is used.
 // Records where the text sits on each cited page, so the app can draw the page's real layout without copying its words.
-// Usage (Mac): osascript -l JavaScript tools/page-layouts.js data/records.json .sources data/page-layouts.json
+// Usage (Mac): osascript -l JavaScript tools/page-layouts.js data/rbkc.json,data/westminster.json .sources data/page-layouts.json
 // Each run of text becomes [left, top, width, height] in thousandths of the page.
 ObjC.import('PDFKit');
 function run([records, folder, out]) {
-  const text = $.NSString.stringWithContentsOfFileEncodingError(records, $.NSUTF8StringEncoding, null);
-  const data = JSON.parse(ObjC.unwrap(text)), result = {};
-  for (const c of data.records.flatMap(r => r.claims)) {
+  const load = f => JSON.parse(ObjC.unwrap($.NSString.stringWithContentsOfFileEncodingError(f, $.NSUTF8StringEncoding, null))), result = {};
+  for (const c of records.split(',').flatMap(f => load(f).records).flatMap(r => r.claims)) {
     const key = `${c.source}-${c.pdfPage}`; if (!c.pdfPage || result[key]) continue;
     const doc = $.PDFDocument.alloc.initWithURL($.NSURL.fileURLWithPath(`${folder}/${c.source}.pdf`));
     const page = doc.pageAtIndex(c.pdfPage - 1), box = page.boundsForBox(0), W = box.size.width, H = box.size.height;

@@ -1,13 +1,19 @@
 // © 2026 Luca Barbieri (https://github.com/lucabrbi). SPDX-License-Identifier: CPAL-1.0. Keep this credit visible wherever this is used.
 // Turns open ground-height tiles and OpenStreetMap exports into the data behind the relief model.
-// Usage: node tools/make-relief.mjs <tile folder> <streets.json> <water.json>   ->  data/relief.json
+// Usage: node tools/make-relief.mjs <rbkc|westminster> <tile folder> <streets.json> <water.json>   ->  data/relief-<area>.json
 // Tiles: Terrarium PNGs at zoom 14 named x-y.png, from https://registry.opendata.aws/terrain-tiles/
 // For this area they hold the Environment Agency's 2 m LIDAR ground survey. The model shows ground height, never flood extent.
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
-const [, , tileDir, streetsFile, waterFile] = process.argv, Z = 14, N = 2 ** Z;
-const box = { lon0: -0.238, lon1: -0.142, lat0: 51.470, lat1: 51.5335 }, W = 1000;
+const [, , area, tileDir, streetsFile, waterFile] = process.argv, Z = 14, N = 2 ** Z;
+// The box to draw, the map grid lines, and the grid squares shown in negative.
+const AREAS = {
+  rbkc: { box: { lon0: -0.238, lon1: -0.142, lat0: 51.470, lat1: 51.5335 }, lon: [-.23, -.21, -.19, -.17, -.15], lat: [51.48, 51.49, 51.5, 51.51, 51.52, 51.53], squares: [[-.21, 51.51], [-.19, 51.49]] },
+  westminster: { box: { lon0: -0.222, lon1: -0.105, lat0: 51.479, lat1: 51.545 }, lon: [-.21, -.19, -.17, -.15, -.13, -.11], lat: [51.48, 51.49, 51.5, 51.51, 51.52, 51.53, 51.54], squares: [[-.19, 51.52], [-.15, 51.49]] },
+};
+if (!AREAS[area]) throw new Error('Choose an area: ' + Object.keys(AREAS).join(' or '));
+const { box, lon, lat, squares } = AREAS[area], W = 1000;
 const cos = Math.cos(51.5 * Math.PI / 180), k = W / ((box.lon1 - box.lon0) * cos), H = Math.round((box.lat1 - box.lat0) * k);
 
 function png(file) { // 8-bit RGB, no interlacing
@@ -51,5 +57,5 @@ const found = rings(streets.find(e => e.type === 'relation')); if (found.length 
 const edge = simplify(found[0], .6).map(q => q.map(Math.round));
 let water = '';
 for (const e of JSON.parse(readFileSync(waterFile, 'utf8')).elements) for (const ring of e.type === 'relation' ? [...rings(e), ...rings(e, 'inner')] : [e.geometry.map(P)]) if (ring.some(hit)) { const d = path(simplify(ring, .8)); if (d) water += d + 'z'; }
-writeFileSync(fileURLToPath(new URL('../data/relief.json', import.meta.url)), JSON.stringify({ box, W, H, cols, rows, min, step, heights: bytes.toString('base64'), edge, major, minor, water }));
+writeFileSync(fileURLToPath(new URL(`../data/relief-${area}.json`, import.meta.url)), JSON.stringify({ box, lon, lat, squares, W, H, cols, rows, min, step, heights: bytes.toString('base64'), edge, major, minor, water }));
 console.log({ W, H, cols, rows, lowest: Math.min(...grid).toFixed(1), highest: Math.max(...grid).toFixed(1), edge: edge.length, major: major.length, minor: minor.length, water: water.length });

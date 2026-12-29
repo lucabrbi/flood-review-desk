@@ -25,8 +25,11 @@
   <a class="brand" href="#/"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M0 0h32v32H0z"/><path d="M8 4h4v24H8zM12 4h12v5H12zM12 13.500h12v5H12zM12 23h12v5H12z"/></svg>Flood Review Desk</a>
   <a class="by" href="https://github.com/lucabrbi" target="_blank" rel="noopener author">Created by <b>Luca Barbieri</b> © 2026</a>
   <p class="demo">Independent demo built from public documents. Not a council service.</p>
+  <nav class="areas" aria-label="Main"><a href="#/RBKC" data-area="RBKC">Kensington and Chelsea</a><a href="#/WCC" data-area="WCC">Westminster</a><a href="#/compare" data-area="compare">Compare<span class="more"> the two</span></a></nav>
   <div class="tools">
-    <button type="button" id="csv">Download register (CSV)</button>
+    <button type="button" id="search" aria-keyshortcuts="/">Search <kbd aria-hidden="true">/</kbd></button>
+    <a class="button" id="pack" href="#/RBKC/pack">Committee pack</a>
+    <button type="button" id="csv">Download register<span class="more"> (CSV)</span></button>
     <button type="button" id="backup">Back up my notes</button>
     <button type="button" id="restore">Load notes</button>
     <input type="file" id="file" accept="application/json,.json" aria-label="Notes file" hidden>
@@ -35,10 +38,15 @@
 <p id="alert" class="alert" role="alert" hidden></p>
 <main id="main" tabindex="-1"></main>
 <p id="live" class="sr" role="status"></p>
+<dialog id="find" aria-label="Search the evidence"><form method="dialog"><label for="words">Search both boroughs</label><div><input id="words" type="search" autocomplete="off" spellcheck="false" aria-describedby="found"><button type="submit">Close</button></div></form>
+  <p id="found" role="status"></p><ol id="hits"></ol></dialog>
 <noscript><p class="alert">Flood Review Desk needs JavaScript. It runs only on this computer and sends nothing anywhere.</p></noscript>
 <script type="application/json" id="data">/*DATA*/</script>
 <script type="application/json" id="pages">/*PAGES*/</script>
-<script type="application/json" id="relief">/*RELIEF*/</script>
+<script type="application/json" id="streets">/*STREETS*/</script>
+<script type="application/json" id="rain">/*RAIN*/</script>
+<script type="application/json" id="relief-RBKC">/*RELIEF-RBKC*/</script>
+<script type="application/json" id="relief-WCC">/*RELIEF-WCC*/</script>
 <script>/*CORE*/</script>
 <script>/*MODEL*/</script>
 <script>/*APP*/</script>

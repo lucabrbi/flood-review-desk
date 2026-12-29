@@ -1,7 +1,7 @@
 // © 2026 Luca Barbieri (https://github.com/lucabrbi). SPDX-License-Identifier: CPAL-1.0. Keep this credit visible wherever this is used.
 // Opens the built file offline in a real Chrome, checks saving, printing, narrow screens and the keyboard path.
 // Usage: node test/browser-check.mjs [output folder] [part ...]   (needs Google Chrome; set CHROME to use another path)
-// Parts: keyboard, saving, relief, flat, access, print-draft, print-full, widths. "access" needs AXE=/path/to/axe.min.js. Each starts its own Chrome, so parts can run side by side.
+// Parts: keyboard, saving, search, compare, pack, relief, flat, access, print-draft, print-full, widths. "access" needs AXE=/path/to/axe.min.js. Each starts its own Chrome, so parts can run side by side.
 import { spawn } from 'node:child_process';
 import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os'; import { join } from 'node:path';
@@ -32,7 +32,7 @@ try {
   await send('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   await size(1440, 900); await open('#/');
-  await check('', 'opens offline with seven records', async () => assert.equal(await js(`document.querySelectorAll('.row').length`), 7));
+  await check('', 'opens offline with every record for both boroughs', async () => { for (const [h, n] of [['#/WCC', 14], ['#/', 21]]) { await open(h); assert.equal(await js(`document.querySelectorAll('.row').length`), n); } });
   await check('keyboard', 'keyboard alone reaches a record, a passage and the brief', async () => {
     const focus = async (test, max = 60) => { for (let i = 0; i < max; i++) { await key('Tab', 9); if (await js(`document.activeElement.matches(${JSON.stringify(test)})`)) return; } throw new Error('Tab never reached ' + test); };
     await focus('.row[href="#/RBKC-01"]'); await key('Enter', 13, '\r'); await nap(200); assert.equal(await js('location.hash'), '#/RBKC-01');
@@ -41,22 +41,62 @@ try {
     await focus('#question'); await focus('a[href$="/brief"]'); await key('Enter', 13, '\r'); await nap(200); assert.equal(await js('location.hash'), '#/RBKC-01/brief');
   });
   await check('relief', 'the relief draws, reads ground height and turns', async () => {
-    await open('#/'); await nap(400); assert.equal(await js(`document.querySelector('#turn').hidden`), false);
+    await open('#/'); await nap(400); assert.equal(await js(`document.querySelector('#above').hidden`), false);
+    assert.ok(await js(`[...document.querySelectorAll('.tag')].filter(t=>t.style.visibility==='visible').length`) >= 2, 'street labels should show'); await js(`document.querySelector('#columns').click()`); await nap(100);
+    assert.equal(await js(`[...document.querySelectorAll('.tag')].filter(t=>t.style.visibility==='visible').length`), 0, 'labels go when the columns go');
     const at = async (x, y) => { await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y }); await nap(60); return js(`document.querySelector('#reading').textContent`); };
     await js(`document.querySelector('#above').click()`); await nap(300);
-    const read = []; for (const [x, y] of [[760, 400], [830, 440], [900, 480]]) read.push(await at(x, y));
+    const read = []; for (const [x, y] of [[684, 324], [740, 503], [980, 700]]) read.push(await at(x, y));
     const m = read.map(t => /^Ground (-?\d+) m above sea level at (51\.\d+)° N, (0\.\d+)° W$/.exec(t)).filter(Boolean); assert.ok(m.length >= 2, read.join(' | '));
     assert.ok(Number(m[0][2]) > Number(m.at(-1)[2]), 'further down the screen should be further south'); await shot('relief-above.png');
+    await open('#/WCC'); await nap(400); const [x, y] = await js(`(()=>{const t=[...document.querySelectorAll('.tag')].find(t=>/Kilburn/.test(t.textContent)).getBoundingClientRect();return[t.left+t.width/2,t.bottom+45]})()`);
+    assert.match(await at(x, y), /^Kilburn Park Road: 56 properties reported flooded$/);
+  });
+  await check('search', 'the slash key opens search, and Enter goes to the passage', async () => {
+    await open('#/'); await key('/', 191, '/'); assert.equal(await js(`document.querySelector('#find').open && document.activeElement.id`), 'words');
+    await send('Input.insertText', { text: 'three occasions' }); await nap(60); assert.match(await js(`document.querySelector('#hits').innerText`), /Flood forecasting/); await shot('search.png');
+    await js(`(()=>{const w=document.querySelector('#words');w.value='<img src=x>';w.dispatchEvent(new Event('input',{bubbles:true}))})()`); assert.equal(await js(`document.querySelectorAll('#hits img').length`), 0);
+    await js(`(()=>{const w=document.querySelector('#words');w.value='kilburn park';w.dispatchEvent(new Event('input',{bubbles:true}))})()`); assert.match(await js(`document.querySelector('#hits').innerText`), /56 properties/);
+    await js(`(()=>{const w=document.querySelector('#words');w.value='three occasions';w.dispatchEvent(new Event('input',{bubbles:true}));w.focus()})()`); await key('Enter', 13, '\r'); await nap(150);
+    assert.equal(await js('location.hash'), '#/RBKC-01/AR25-three'); assert.equal(await js(`document.querySelector('#find').open`), false);
+  });
+  await check('search', 'the list can be narrowed to one organisation', async () => {
+    await open('#/'); await js(`document.querySelector('[data-lead="Thames Water"]').click()`); assert.ok(await js(`[...document.querySelectorAll('.row')].every(r=>/Thames Water/.test(r.innerText))&&document.querySelectorAll('.row').length`) > 2);
+  });
+  await check('search', 'the question check gives advice without blocking', async () => {
+    await open('#/RBKC-07'); assert.equal(await js(`document.querySelector('#checks').children.length`), 0);
+    await js(`{const q=document.querySelector('#question');q.value='Why were 912 homes flooded?';q.dispatchEvent(new Event('input',{bubbles:true}))}`); await nap(650); assert.match(await js(`document.querySelector('#checks').innerText`), /912 is not in this record/);
+    await js(`document.querySelector('[data-meeting]').click()`); assert.match(await js(`document.querySelector('#meeting').value`), /^Environment Select Committee, 8 February 2027$/);
+    await js(`document.querySelector('#form').requestSubmit()`); assert.equal(await js(`document.querySelectorAll('.versions li').length`), 1); await js('localStorage.clear()');
+  });
+  await check('compare', 'every outline meets its crosshair and holds some of the text', async () => {
+    const all = await js(`Object.values(JSON.parse(document.getElementById('data').textContent)).flatMap(d=>d.records.flatMap(r=>r.claims.filter(c=>c.box).map(c=>r.id+'/'+c.id)))`), bad = [];
+    for (const h of all) { await js(`location.hash='#/${h}'`); await nap(15); const r = await js(`(()=>{const m=document.querySelector('.mark').getBoundingClientRect(),x=document.querySelector('.cross-x').getBoundingClientRect(),y=document.querySelector('.cross-y').getBoundingClientRect();return [Math.abs(m.top-x.top),Math.abs(m.left-y.left),document.querySelectorAll('.paper .hit').length]})()`); if (r[0] > 2 || r[1] > 2 || !r[2]) bad.push(h + ' ' + r); }
+    assert.equal(all.length, 115); assert.deepEqual(bad, []);
+  });
+  await check('compare', 'the comparison lists every record once', async () => {
+    await open('#/compare'); assert.equal(await js(`new Set([...document.querySelectorAll('.compare td a')].map(a=>a.hash)).size`), 35); assert.equal(await js(`document.querySelectorAll('.compare td a').length`), 35); assert.match(await js(`document.querySelector('.compare').innerText`), /not a ranking/);
+  });
+  await check('pack', 'a full committee pack prints its contents and one page for each record', async () => {
+    for (const [k, n] of [['RBKC', 21], ['WCC', 14]]) { await js('localStorage.clear()'); await open(`#/${k}/pack`); assert.equal(await js(`document.querySelectorAll('#sheets .a4').length`), 6);
+      await js(`document.querySelectorAll('#pick input:not(:checked)').forEach(x=>x.click())`); const fit = await js(`document.querySelector('#fit').textContent`);
+      assert.ok(await js(`[...document.querySelectorAll('.cover tbody tr')].every(t=>document.querySelectorAll('#sheets .a4')[t.cells[0].textContent-1].querySelector('h1').textContent===t.querySelector('strong').textContent)`), 'contents page numbers must be right');
+      const pdf = Buffer.from((await send('Page.printToPDF', { preferCSSPageSize: true, printBackground: false })).data, 'base64'); writeFileSync(join(out, `pack-${k}.pdf`), pdf);
+      const total = n + await js(`document.querySelectorAll('.cover').length`); assert.equal((pdf.toString('latin1').match(/\/Type\s*\/Page\b(?!s)/g) || []).length, total, `${k}: ${fit}`); assert.equal(fit, `${total} A4 pages. Each brief fits on one.`);
+      assert.equal(await js(`(()=>{const i=[...document.querySelectorAll('[id]')].map(e=>e.id);return i.length-new Set(i).size})()`), 0, 'ids must be unique');
+      // The same pack must also fit with the longest question on every record.
+      await js(`localStorage.setItem('flood-review-desk.notes',JSON.stringify({version:1,records:Object.fromEntries(Object.values(JSON.parse(document.getElementById('data').textContent)).flatMap(d=>d.records.map(r=>[r.id,{draft:null,versions:[{at:'2026-12-28T10:00:00.000Z',question:'Which organisation confirmed that the warning reached every school in time? '.repeat(9).slice(0,300),note:'',meeting:''}]}])))}))`);
+      await open(`#/${k}/pack`); assert.match(await js(`document.querySelector('#fit').textContent`), /Each brief fits on one/, 'longest questions'); await js('localStorage.clear()'); }
   });
   await check('flat', 'without WebGL the flat street map is shown instead', async () => {
-    assert.equal(await js(`document.querySelector('#turn').hidden`), true); assert.match(await js(`document.querySelector('#reading').textContent`), /For location only/);
+    assert.equal(await js(`document.querySelector('#above').hidden`), true); assert.match(await js(`document.querySelector('#reading').textContent`), /not flood extent/);
     assert.ok(await js(`(()=>{const c=document.querySelector('#model canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]>200)n++;return n})()`) > 5000); await shot('flat.png');
   });
   await check('saving', 'a link can point at one passage', async () => { await open('#/RBKC-07/ADD25-785'); assert.match(await js(`document.querySelector('blockquote').textContent`), /785 properties/); await open('#/'); });
   if (wants('access') && !process.env.AXE) console.log('skip accessibility scan: set AXE to the path of axe.min.js');
   else await check('access', 'axe finds no accessibility problems on any screen', async () => {
     const { readFileSync } = await import('node:fs'), axe = readFileSync(process.env.AXE, 'utf8'), bad = [];
-    for (const [w, h] of [[1440, 900], [390, 844]]) for (const p of ['#/', '#/RBKC-01', '#/RBKC-07/WEB26-500', '#/RBKC-01/brief']) { await size(w, h); await open(p); await js(axe + ';0');
+    for (const [w, h] of [[1440, 900], [390, 844]]) for (const p of ['#/', '#/WCC', '#/compare', '#/RBKC/pack', '#/RBKC-01', '#/RBKC-07/WEB26-500', '#/WCC-07', '#/RBKC-01/brief']) { await size(w, h); await open(p); await js(axe + ';0');
       const r = await js(`axe.run().then(r=>r.violations.map(v=>v.id+': '+v.nodes.map(n=>n.target.join(' ')).slice(0,4).join(', ')))`); if (r.length) bad.push(`${w} ${p} ${r.join('; ')}`); }
     assert.deepEqual(bad, []);
   });
@@ -73,7 +113,7 @@ try {
     await open('#/RBKC-01'); await js(`document.querySelector('[data-restore="0"]').click()`); assert.equal(await js(`document.querySelectorAll('.versions li').length`), 3);
   });
   for (const full of [false, true]) await check(full ? 'print-full' : 'print-draft', `every brief prints on one A4 page (${full ? 'longest allowed text' : 'draft question'})`, async () => {
-    const ids = await js(`JSON.parse(document.getElementById('data').textContent).records.map(r=>r.id)`), bad = [], spares = [];
+    const ids = await js(`Object.values(JSON.parse(document.getElementById('data').textContent)).flatMap(d=>d.records.map(r=>r.id))`), bad = [], spares = [];
     const words = len => 'Which organisation confirmed that the warning reached every school in time? '.repeat(9).slice(0, len);
     for (const id of ids) {
       await js(`localStorage.clear()`);
@@ -81,19 +121,19 @@ try {
       await open(`#/${id}/brief`);
       const pdf = Buffer.from((await send('Page.printToPDF', { preferCSSPageSize: true, printBackground: false })).data, 'base64');
       const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page\b(?!s)/g) || []).length, fits = await js(`document.querySelector('#fit').textContent`);
-      const spare = await js(`(()=>{const p=document.querySelector('#sheet').cloneNode(true);p.className='a4 probe';document.body.append(p);const b=p.getBoundingClientRect(),l=p.lastElementChild.getBoundingClientRect();p.remove();return Math.round((b.bottom-l.bottom)/3.78)})()`);
+      const spare = await js(`(()=>{const p=document.querySelector('.a4').cloneNode(true);p.classList.add('probe');document.body.append(p);const b=p.getBoundingClientRect(),l=p.lastElementChild.getBoundingClientRect();p.remove();return Math.round((b.bottom-l.bottom)/3.78)})()`);
       spares.push(spare); if (pages !== 1 || !/Fits on one/.test(fits)) bad.push(`${id}: ${pages} pages, "${fits}", ${spare}mm spare`);
       writeFileSync(join(out, `${id}${full ? '-full' : ''}.pdf`), pdf);
     }
     assert.deepEqual(bad, []); console.log(`     smallest space left: ${Math.min(...spares)} mm`);
   });
   await check('widths', 'the creator is credited in view on every screen and on the brief', async () => {
-    for (const w of [390, 1440]) for (const h of ['#/', '#/RBKC-01', '#/RBKC-01/brief']) { await size(w, 850, w < 700); await open(h);
+    for (const w of [390, 1440]) for (const h of ['#/', '#/WCC', '#/compare', '#/WCC/pack', '#/RBKC-01', '#/RBKC-01/brief']) { await size(w, 850, w < 700); await open(h);
       assert.ok(await js(`(()=>{const e=document.querySelector('.by'),b=e.getBoundingClientRect();return e.textContent.includes('Created by Luca Barbieri')&&e.href==='https://github.com/lucabrbi'&&b.top>=0&&b.bottom<250&&b.width>120&&parseFloat(getComputedStyle(e).fontSize)>=16})()`), `${w}px ${h}`); }
     assert.match(await js(`document.querySelector('.a4 footer').innerText`), /created by Luca Barbieri/); await open('#/'); assert.match(await js(`document.querySelector('.credit').innerText`), /Created by\s+Luca Barbieri[\s\S]*© 2026 Luca Barbieri/);
   });
   await check('widths', 'no sideways scrolling at 320, 390, 768, 1024 and 1440 pixels', async () => {
-    for (const w of [320, 390, 768, 1024, 1440]) for (const h of ['#/', '#/RBKC-01', '#/RBKC-07', '#/RBKC-01/brief']) { await size(w, 850, w < 700); await open(h);
+    for (const w of [320, 390, 768, 1024, 1440]) for (const h of ['#/', '#/WCC', '#/compare', '#/RBKC/pack', '#/RBKC-01', '#/RBKC-07', '#/WCC-07', '#/RBKC-01/brief']) { await size(w, 850, w < 700); await open(h);
       const over = await js('document.documentElement.scrollWidth - innerWidth'); assert.ok(over <= 0, `${w}px ${h} overflows by ${over}`);
       if ([390, 1440].includes(w)) await shot(`${w}-${h.replace(/\W+/g, '_')}.png`); }
   });

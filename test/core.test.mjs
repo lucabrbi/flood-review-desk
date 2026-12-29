@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import '../src/core.js';
 const F = globalThis.FRD;
-const data = JSON.parse(readFileSync(new URL('../data/records.json', import.meta.url), 'utf8'));
+const json = f => JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url), 'utf8'));
+const data = json('rbkc'), wcc = json('westminster'), both = [data, wcc];
 const copy = () => structuredClone(data);
 
 function parseCsv(t) { const rows = [[]]; let q = false, c = ''; t = t.replace(/^\ufeff/, '');
@@ -15,7 +16,7 @@ function parseCsv(t) { const rows = [[]]; let q = false, c = ''; t = t.replace(/
   return rows; }
 const table = notes => { const [h, ...r] = parseCsv(F.csv(data, notes)); return r.map(x => Object.fromEntries(h.map((k, i) => [k, x[i]]))); };
 
-test('every published record passes the evidence rules', () => assert.deepEqual(F.validate(data), []));
+test('every published record passes the evidence rules', () => { for (const d of both) assert.deepEqual(F.validate(d), []); });
 
 test('an unsupported closure claim is refused', () => {
   const d = copy(); d.records[0].closure = { source: 'AR26', section: '2.1', pdfPage: 3, printedPage: '3', quote: 'adopted a new Multi-Agency Flood Plan' };
@@ -50,12 +51,50 @@ test('shared leads and missing leads survive into the brief and CSV', () => {
 test('dates keep the precision the source gives', () => {
   assert.equal(data.sources.S19.date, 'June 2022'); assert.equal(data.sources.ESC25.date, '23 October 2025');
 });
-test('gaps use the agreed wording and nothing is called closed', () => {
-  for (const r of data.records) {
-    assert.match(F.gapText(data, r), /^No later update found in the sources reviewed through 28 December 2026/);
-    assert.equal(F.closureText(data, r), 'No source reviewed records this as formally closed.');
+test('gaps use the agreed wording, and only a committee request can be marked complete', () => {
+  for (const d of both) for (const r of d.records) {
+    assert.match(F.gapText(d, r), /^No later update found in the sources reviewed through 29 December 2026/);
+    if (!r.closure) assert.equal(F.closureText(d, r), 'No source reviewed records this as formally closed.');
+    else assert.match(F.closureText(d, r), /^The committee's request is marked "Complete \(green\)" \(.+\)\. That (closes|covers) .+\. (It does not|The recommendation also)/i);
   }
+  assert.deepEqual(both.flatMap(d => d.records.filter(r => r.closure).map(r => r.id)), ['RBKC-07', 'RBKC-19', 'RBKC-20']);
 });
+test('a closure that does not say what it covers is refused', () => {
+  const d = copy(); delete F.recordOf(d, 'RBKC-07').closure.covers; assert.match(F.validate(d).join(), /closure must say what it covers/);
+});
+test('Westminster keeps 12 July and 25 July apart', () => {
+  const [one, two] = ['WCC-01', 'WCC-02'].map(id => F.recordOf(wcc, id)); assert.match(one.title, /12 July/); assert.match(two.title, /25 July/);
+  assert.deepEqual(wcc.case.counts.map(n => n.day), ['12 July', '12 July', '25 July', '25 July']);
+  for (const n of wcc.case.counts) assert.equal(n.day === '12 July' ? one : two, wcc.records.find(r => F.claimOf(r, n.claim)), `${n.shown} sits in the wrong flood`);
+});
+test('the street tables keep both the printed total and our own sum, and name no small street', () => {
+  for (const [f, sum, stated] of [['rbkc', 783, null], ['westminster', 261, 254]]) { const s = json(`streets-${f}`); assert.equal(s.total, sum); assert.equal(s.stated, stated);
+    assert.ok(s.streets.every(x => x.count >= s.smallest && x.name && x.page)); assert.equal(s.streets.length + s.smaller, s.rows); }
+});
+test('rain totals match Table 7-1 of the investigation', () => {
+  const sum = (st, a, b) => json('rainfall').series.find(s => s.station === st && s.day === '2021-07-12').mm.slice(a, b).reduce((x, y) => x + y, 0).toFixed(1);
+  assert.equal(sum('holland', 60, 66), '16.0'); assert.equal(sum('putney', 60, 66), '37.4');
+});
+
+test('search needs every word, covers both boroughs and points at the passage', () => {
+  const ids = q => F.search(both, q).map(h => h.record.id);
+  assert.ok(ids('rain gauge').includes('RBKC-13') && ids('rain gauge').includes('WCC-03')); assert.deepEqual(ids('gauge zebra'), []); assert.deepEqual(ids('   '), []);
+  assert.equal(F.search(both, 'three occasions')[0].claim.id, 'AR25-three');
+});
+test('every question we drafted passes our own question check', () => {
+  for (const d of both) for (const r of d.records) assert.deepEqual(F.checkQuestion(d, r, r.question), [], r.id);
+});
+test('the question check catches new figures, strong words, missing questions and personal details', () => {
+  const r = F.recordOf(data, 'RBKC-07'), tips = t => F.checkQuestion(data, r, t).join(' ');
+  assert.match(tips('Why were 912 homes flooded?'), /^912 is not in this record/); assert.equal(tips('Which is right, 340 or 785?'), ''); assert.equal(tips(''), '');
+  assert.match(tips('Why has the council failed?'), /goes further than the sources/); assert.match(tips('Explain the counts.'), /no question mark/); assert.match(tips('Who? When? Why?'), /several things/);
+  assert.match(tips('Can someone@example.org explain?'), /email address/); assert.match(tips('Can we ring 020 7946 0000?'), /phone number/); assert.match(tips('What about SW1A 1AA?'), /full postcode/); assert.match(tips('What about 12 Example Road?'), /home address/);
+});
+test('the copied brief carries the question, every source and the credit', () => {
+  for (const d of both) for (const r of d.records) { const t = F.briefText(d, r.id, F.emptyNotes()), b = F.brief(d, r.id, F.emptyNotes());
+    assert.ok(t.includes(b.question) && b.sources.every(s => t.includes(s.url) && t.includes(s.quote)) && t.includes('created by Luca Barbieri') && t.includes(b.closure), r.id); assert.ok(!/undefined|null/.test(t), r.id); }
+});
+
 test('CSV opens with the committee tracker columns and has one row per record', () => {
   assert.deepEqual(F.COLUMNS.slice(0, 6), ['Select Committee Meeting', 'Agenda Item', 'Action/Request for Information', 'Responsible Lead', 'Status', 'Update/Response']);
   const all = parseCsv(F.csv(data, F.emptyNotes())); assert.equal(all.length, data.records.length + 1);
@@ -88,13 +127,13 @@ test('loading a notes backup merges versions and rejects other files', () => {
 
 test('gaps are counted in calendar months and the longest comes first', () => {
   const at = id => F.gapMonths(data, F.recordOf(data, id));
-  assert.equal(at('RBKC-06'), 54); assert.equal(at('RBKC-02'), 22); assert.equal(at('RBKC-07'), 2);
+  assert.equal(at('RBKC-06'), 54); assert.equal(at('RBKC-02'), 22); assert.equal(at('RBKC-07'), 1);
   const order = F.longestGapFirst(data).map(r => F.gapMonths(data, r)); assert.deepEqual(order, [...order].sort((a, b) => b - a));
   assert.equal(data.records[0].id, 'RBKC-01', 'sorting must not reorder the evidence file');
 });
 
 test('every count on the opening screen must match its quote', () => {
-  assert.equal(data.case.counts.length, 4);
+  for (const d of both) assert.equal(d.case.counts.length, 4);
   const wrong = structuredClone(data); wrong.case.counts[0].value = 341; assert.match(F.validate(wrong).join(), /count does not match its quote/);
   const lost = structuredClone(data); lost.case.counts[0].claim = 'NOPE'; assert.match(F.validate(lost).join(), /no claim behind it/);
 });

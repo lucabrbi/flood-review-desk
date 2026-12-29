@@ -6,24 +6,31 @@
   const recordOf = (data, id) => data.records.find(r => r.id === id);
 
   const pageText = c => c.pdfPage == null ? 'web page'
+    : c.printedPage == null ? `PDF p. ${c.pdfPage}`
     : String(c.pdfPage) === String(c.printedPage) ? `p. ${c.pdfPage}`
     : `PDF p. ${c.pdfPage} (printed p. ${c.printedPage})`;
   const pageUrl = (s, c, print) => ((print && s.printUrl) || s.url) + (c.pdfPage == null ? '' : `#page=${c.pdfPage}`);
   const citation = (data, c) => {
     const s = data.sources[c.source];
-    const date = s.title.endsWith(s.date) ? '' : `, ${s.date.replace(/^L/, 'l')}`;
+    const date = s.title.endsWith(s.date) ? '' : `, ${s.date.replace(/^[LU](?=ast |ndated)/, x => x.toLowerCase())}`;
     return `${s.publisher}, ${s.title}${date}, ${pageText(c)}, ${c.section}`;
   };
   const gapText = (data, rec) =>
     `No later update found in the sources reviewed through ${data.case.cutoffLabel} on ${rec.gapTopic}.`;
-  const closureText = (data, rec) => rec.closure
-    ? `Recorded as closed: "${rec.closure.quote}" (${citation(data, rec.closure)}).`
+  // A closed request is not a finished recommendation, so the text always says what the closure covers.
+  const closureText = (data, rec, ref) => rec.closure
+    ? `The committee's request is marked "${rec.closure.quote}" (${ref ? `see source ${ref}` : citation(data, rec.closure)}). ${rec.closure.covers}`
     : 'No source reviewed records this as formally closed.';
-  const evidenceHeading = rec => rec.origin.startsWith('Committee') ? 'What the documents say' : 'Later evidence';
+  const evidenceHeading = rec => /^(Committee request|Investigation finding)/.test(rec.origin) ? 'What the documents say' : 'Later evidence';
+  const originHeading = rec => rec.origin.startsWith('Committee request') ? 'What was requested' : rec.origin.startsWith('Committee priority') ? 'What was agreed'
+    : rec.origin === 'Investigation finding' ? 'What was found' : /action$/.test(rec.origin) ? 'What was planned' : 'What was recommended';
+  const THEMES = { counts: 'Counting flooded homes', warning: 'Flood warnings', plan: 'Emergency plans', reporting: 'Reporting a flood', gullies: 'Road drains', suds: 'Drainage that slows the rain',
+    homes: 'Protecting homes', utility: 'Thames Water', rain: 'Rain gauges', mapping: 'Maps and models', community: 'Community groups', scrutiny: 'Public scrutiny' };
   const leadText = rec => rec.leads.length ? rec.leads.join(', ') : 'Not stated';
 
   // The newest source behind a record, and how many calendar months had passed by the evidence cut-off.
   const latestSource = (data, rec) => rec.claims.map(c => data.sources[c.source]).sort((a, b) => a.sort.localeCompare(b.sort)).at(-1);
+  const latestClaim = (data, rec) => { const rest = rec.claims.filter(c => c.id !== rec.recommendation); return [...(rest.length ? rest : rec.claims)].reduce((a, c) => data.sources[c.source].sort >= data.sources[a.source].sort ? c : a).id; };
   const gapMonths = (data, rec) => { const n = s => { const [y, m] = s.split('-').map(Number); return y * 12 + m; }; return n(data.case.cutoff) - n(latestSource(data, rec).sort); };
   const longestGapFirst = data => [...data.records].sort((a, b) => gapMonths(data, b) - gapMonths(data, a) || a.id.localeCompare(b.id));
 
@@ -37,6 +44,10 @@
       if (!claimOf(r, r.recommendation)) bad(r.id, 'recommendation has no claim');
       if (!Array.isArray(r.leads) || !r.ownerAsWritten) bad(r.id, 'lead must be recorded, or marked Not stated');
       if (!r.gapTopic || !r.question || !r.status) bad(r.id, 'needs a gap, a draft question and a status');
+      if (!THEMES[r.theme]) bad(r.id, 'needs a theme');
+      if (!r.id.startsWith(`${data.case.id}-`)) bad(r.id, 'record ID must start with its case ID');
+      if (r.question.length > 300) bad(r.id, 'question must fit the 300-character box');
+      if (r.closure && !r.closure.covers) bad(r.id, 'closure must say what it covers');
       if (r.closure !== null && !(r.closure?.quote && r.closure.section && data.sources[r.closure.source] && /clos|complet|discharg/i.test(r.closure.quote)))
         bad(r.id, 'closure needs a source passage that explicitly says so');
       for (const b of r.briefClaims) if (!claimOf(r, b)) bad(r.id, `brief uses unknown claim ${b}`);
@@ -55,6 +66,40 @@
       else if (!c.quote.includes(String(n.value)) || !n.shown.includes(String(n.value))) bad(n.claim, 'count does not match its quote');
     }
     return errors;
+  }
+
+  // --- Finding things, and checking a question before it goes in front of a committee ----------
+  const fold = t => String(t ?? '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[‘’]/g, "'");
+  // Every word must match somewhere in the record. The best passage is the one with most of the words.
+  function search(cases, text, limit = 40) {
+    const words = fold(text).split(/[^a-z0-9£.'-]+/).filter(Boolean); if (!words.length) return [];
+    const hits = [];
+    for (const data of cases) for (const r of data.records) {
+      const title = fold(`${r.id} ${r.title} ${THEMES[r.theme]} ${r.ownerAsWritten}`), whole = fold(`${title} ${r.question} ${r.gapTopic} ${r.status}`);
+      const claims = r.claims.map(c => ({ c, t: fold(`${c.says} ${c.quote} ${c.caution} ${c.section} ${data.sources[c.source].title} ${data.sources[c.source].short}`) }));
+      if (!words.every(w => whole.includes(w) || claims.some(x => x.t.includes(w)))) continue;
+      const best = claims.map(x => ({ c: x.c, n: words.filter(w => x.t.includes(w)).length })).sort((a, b) => b.n - a.n)[0];
+      hits.push({ case: data.case, record: r, claim: best.n ? best.c : claimOf(r, r.recommendation), score: words.filter(w => title.includes(w)).length * 3 + best.n });
+    }
+    return hits.sort((a, b) => b.score - a.score || a.record.id.localeCompare(b.record.id)).slice(0, limit);
+  }
+
+  const PERSONAL = [[/[^\s@]+@[^\s@]+\.[a-z]{2,}/i, 'an email address'], [/(?:\+44|\b0)[\d\s()-]{9,13}\d\b/, 'a phone number'], [/\b[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}\b/i, 'a full postcode'],
+    [/\b\d{1,3}[a-z]? (?:[A-Z][\w']+ ){1,3}(?:Road|Street|Avenue|Gardens|Walk|Terrace|Square|Crescent|Close|Court|Lane|Mews|Place)\b/, 'a home address']];
+  const personal = text => PERSONAL.filter(([re]) => re.test(text || '')).map(([, what]) => `This looks like ${what}. Leave out personal details.`);
+  const STRONG = ['failed', 'failure', 'refused', 'ignored', 'neglected', 'negligent', 'illegal', 'unlawful', 'breached', 'broke the law', 'covered up', 'hidden', 'lied', 'proves', 'proven', 'nothing has been done', 'no action'];
+  // Advice only. It never blocks a save, and it only knows what is in this record.
+  function checkQuestion(data, rec, text) {
+    const t = String(text || '').trim(), out = []; if (!t) return out;
+    const known = fold([rec.title, rec.question, rec.recommendation, rec.gapTopic, rec.status, rec.ownerAsWritten, rec.ownerNote, data.case.event, data.case.cutoffLabel, ...(data.case.meetings?.dates || []),
+      ...rec.claims.flatMap(c => [c.says, c.quote, c.caution, c.section, data.sources[c.source].title, data.sources[c.source].date, data.sources[c.source].period])].join(' ')).replace(/(\d),(?=\d{3})/g, '$1');
+    const nums = [...new Set((PERSONAL.reduce((q, [re]) => q.replace(new RegExp(re, re.flags + 'g'), ' '), t).replace(/(\d),(?=\d{3})/g, '$1').match(/\d+(?:\.\d+)?/g) || []))].filter(n => !new RegExp(`(^|[^\\d.])${n.replace('.', '\\.')}(?!\\d)`).test(known));
+    if (nums.length) out.push(`${nums.join(' and ')} ${nums.length > 1 ? 'are' : 'is'} not in this record's evidence. Check the figure, or cite where it comes from.`);
+    const strong = STRONG.filter(w => new RegExp(`\\b${w}\\b`, 'i').test(t));
+    if (strong.length) out.push(`"${strong[0]}" goes further than the sources do. A gap only means that we found no later update.`);
+    if (!t.includes('?')) out.push('There is no question mark yet. Ask for one thing the committee can get an answer to.');
+    if ((t.match(/\?/g) || []).length > 2) out.push('This asks several things at once. The first may be the only one that gets answered.');
+    return out.concat(personal(t));
   }
 
   // --- Officer notes: stored apart from the evidence, every save kept as a version -------------
@@ -96,11 +141,21 @@
     return {
       id, title: rec.title, caseTitle: `${data.case.title}: ${data.case.event}`, meeting: saved?.meeting || '',
       question: saved?.question || rec.question, saved: Boolean(saved?.question), note: saved?.note || '',
-      origin: rec.origin, recommended: line(rc), owner: rec.ownerAsWritten, ownerNote: rec.ownerNote, status: rec.status,
-      evidence: used.slice(1).map(line), gap: gapText(data, rec), closure: closureText(data, rec),
+      origin: rec.origin, originHeading: originHeading(rec), evidenceHeading: evidenceHeading(rec), recommended: line(rc), owner: rec.ownerAsWritten, ownerNote: rec.ownerNote, status: rec.status,
+      evidence: used.slice(1).map(line), gap: gapText(data, rec), closure: closureText(data, rec, used.findIndex(c => c.source === rec.closure?.source && c.pdfPage === rec.closure?.pdfPage) + 1),
       cutoff: data.case.cutoffLabel, notReviewed: data.case.notReviewed,
       sources: used.map(c => ({ ref: ref(c), quote: c.quote, citation: citation(data, c), url: pageUrl(data.sources[c.source], c, true) })),
     };
+  }
+
+  // The same brief as plain words, for pasting into an email or a committee paper.
+  function briefText(data, id, notes) {
+    const b = brief(data, id, notes), full = l => `${l.date}. ${l.says}${l.caution ? ` ${l.caution}` : ''} [${l.ref}]`;
+    return [b.title, b.caseTitle, b.meeting && `For: ${b.meeting}`, '', b.saved ? 'Question to ask' : 'Draft question, not yet reviewed by an officer', b.question, '',
+      b.originHeading, full(b.recommended), `Asked to act: ${b.owner}. ${b.ownerNote}`, `Council's own rating: ${b.status}.`, '',
+      b.evidenceHeading, ...b.evidence.map(l => `- ${full(l)}`), `${b.gap} ${b.closure}`, ...(b.note ? ['', "Officer's notes", b.note] : []), '',
+      'Where to find each passage', ...b.sources.map(s => `[${s.ref}] "${s.quote}". ${s.citation}. ${s.url}`), '',
+      `Evidence checked to ${b.cutoff}. ${b.notReviewed} Not a council document.`, 'Prepared with Flood Review Desk, created by Luca Barbieri, https://github.com/lucabrbi', ''].filter(x => x !== false && x != null && x !== undefined).join('\n').replace(/\n{3,}/g, '\n\n');
   }
 
   // --- CSV: the first six columns match the committee's published action tracker ---------------
@@ -120,5 +175,5 @@
     return '\ufeff' + [COLUMNS, ...rows].map(r => r.map(cell).join(',')).join('\r\n') + '\r\n';
   }
 
-  globalThis.FRD = { claimOf, recordOf, pageText, pageUrl, citation, gapText, closureText, evidenceHeading, leadText, latestSource, gapMonths, longestGapFirst, validate, emptyNotes, noteOf, latest, saveDraft, saveVersion, mergeNotes, brief, csv, COLUMNS };
+  globalThis.FRD = { claimOf, recordOf, pageText, pageUrl, citation, gapText, closureText, evidenceHeading, originHeading, THEMES, search, checkQuestion, personal, briefText, leadText, latestSource, latestClaim, gapMonths, longestGapFirst, validate, emptyNotes, noteOf, latest, saveDraft, saveVersion, mergeNotes, brief, csv, COLUMNS };
 })();

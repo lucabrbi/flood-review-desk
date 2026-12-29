@@ -8,7 +8,7 @@ What an officer, an IT team or an information governance team would want to know
 
 ## What it does
 
-It takes an officer from a flood investigation recommendation to later evidence, a question, and a one-page A4 brief. It also exports a CSV whose first six columns match the action tracker in the Environment Select Committee's [November 2025 papers](https://rbkc.moderngov.co.uk/committees/documents/g4118/Public%20reports%20pack%2024th-Nov-2025%2018.30%20Environment%20Select%20Committee.pdf?T=10#page=11). Eleven more columns hold the source passages, links and officer notes.
+It takes an officer from a flood investigation recommendation to later evidence, a question, and a one-page A4 brief. Several briefs can print together as a committee pack. It covers Kensington and Chelsea and Westminster. It also exports a CSV whose first six columns match the action tracker in the Environment Select Committee's [November 2025 papers](https://rbkc.moderngov.co.uk/committees/documents/g4118/Public%20reports%20pack%2024th-Nov-2025%2018.30%20Environment%20Select%20Committee.pdf?T=10#page=11). Eleven more columns hold the source passages, links and officer notes.
 
 It does not replace committee software, judge whether a recommendation was met, or show flood risk.
 
@@ -17,18 +17,22 @@ It does not replace committee software, judge whether a recommendation was met, 
 - It is one HTML file. It makes no network requests. Links to council documents open only when someone chooses them.
 - Notes are saved in the browser on that computer. They are not encrypted, and anyone using the same browser profile could read them.
 - It holds no personal information by design. The notes box asks officers to leave it out, but cannot stop someone typing it.
+- A check warns when a question or note looks like it holds an email address, phone number, full postcode or home address. It cannot catch everything.
+- Streets with fewer than five flooded properties are not named, so that no home stands out.
 - There is no login, shared access or audit log. A shared version would need all three, plus the council's own security review.
 
 ## Accessibility
 
 What we checked, in Google Chrome on a Mac:
 
-- An automated scan with axe-core 4.10.2 found no problems on four screens, at desktop and phone width.
+- An automated scan with axe-core 4.10.2 found no problems on eight screens, at desktop and phone width.
 - The main path works with a keyboard alone.
 - Pages do not scroll sideways from 320 to 1440 pixels wide.
 - Movement is switched off for people who ask their device to reduce it.
 
-What we have not checked: a screen reader, other browsers, Windows, or a full audit against the Web Content Accessibility Guidelines. An automated scan finds only some problems.
+We also opened the main screens in Safari's engine on a Mac and saw no errors.
+
+What we have not checked: a screen reader, Safari with a keyboard, other browsers, Windows, or a full audit against the Web Content Accessibility Guidelines. An automated scan finds only some problems.
 
 Public sector websites and apps have [accessibility requirements](https://www.gov.uk/guidance/accessibility-requirements-for-public-sector-websites-and-apps), so a live version would need a full audit.
 
