@@ -14,7 +14,8 @@ It does not replace committee software, judge whether a recommendation was met, 
 
 ## Data and security
 
-- It is one HTML file. It makes no network requests. Links to council documents open only when someone chooses them.
+- It is one HTML file. It makes no network requests. There is also a [public copy](https://lucabrbi.github.io/flood-review-desk/) on GitHub Pages. GitHub can see who visits that page, so use the downloaded file for real work.
+- Links to council documents open only when someone chooses them.
 - Notes are saved in the browser on that computer. They are not encrypted, and anyone using the same browser profile could read them.
 - It holds no personal information by design. The notes box asks officers to leave it out, but cannot stop someone typing it.
 - A check warns when a question or note looks like it holds an email address, phone number, full postcode or home address. It cannot catch everything.

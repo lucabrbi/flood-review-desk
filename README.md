@@ -7,10 +7,12 @@
 
 **Follow a flood recommendation to its latest public evidence, then print a one-page committee brief with exact page references.**
 
-<picture>
+## [Open the live demo](https://lucabrbi.github.io/flood-review-desk/)
+
+<a href="https://lucabrbi.github.io/flood-review-desk/"><picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="https://cdn.jsdelivr.net/gh/lucabrbi/flood-review-desk@852c49c5ac4979fe4c4434341581d6efeaf5de89/docs/images/story.jpg">
   <img alt="A 27-second film of the story. Rain falls on a 3D model of Kensington and Chelsea as the gauge reading climbs every 15 minutes. Columns rise on 49 flooded streets. Four different property counts appear on a flood gauge. Then 21 lines grow from 2021 to 2026, and two of them stop at June 2022." src="https://cdn.jsdelivr.net/gh/lucabrbi/flood-review-desk@852c49c5ac4979fe4c4434341581d6efeaf5de89/docs/images/story.webp">
-</picture>
+</picture></a>
 
 Council documents give four different numbers of properties for the 12 July 2021 flood in Kensington and Chelsea: at least 340, over 500, over 600 and 785. They do not all measure the same thing, and they sit in four different places.
 
@@ -20,7 +22,9 @@ This tool helps a scrutiny officer find the page behind a claim, see how long ag
 
 ## Try it
 
-Download [flood-review-desk.html](flood-review-desk.html) and double-click it. That one file is the whole tool. It needs no account, installation or internet connection, and it sends nothing anywhere.
+**[Open it in your browser](https://lucabrbi.github.io/flood-review-desk/)**, on a computer or a phone. GitHub hosts that page, so GitHub can see that you visited. Your notes stay in your browser.
+
+To use it offline, download [flood-review-desk.html](flood-review-desk.html) and double-click it. That one file is the whole tool. It needs no account, installation or internet connection, and it sends nothing anywhere.
 
 **Start with The story.** Scroll, or press play, and it takes you through the storm, the flooded streets and the documents that followed. The rain on screen follows real gauge readings.
 

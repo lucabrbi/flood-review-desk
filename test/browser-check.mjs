@@ -61,6 +61,12 @@ try {
     const links = await js(`[...document.querySelectorAll('.beats a[href^="#/"]')].map(a=>a.getAttribute('href'))`); assert.ok(links.length > 8);
     for (const h of links) { await js(`location.hash=${JSON.stringify(h)}`); await nap(60); assert.ok(await js(`!!document.querySelector('.record,.queue')`), h); }
     await js(`location.hash='#/story'`); await nap(200); await js(`location.hash='#/RBKC'`); await nap(500); assert.ok(await js(`[...document.querySelectorAll('.tag')].filter(t=>t.style.visibility==='visible').length`) >= 2, 'the desk gets its map back');
+    // In a narrow window the words sit below the picture. Every chart has to stop above them, however short the window is.
+    for (const [w, h, charts] of [[390, 844, 4], [589, 577, 4], [667, 375, 1]]) { await size(w, h); await open('#/story'); let drawn = 0;
+      for (const i of [2, 3, 4, 5]) { await js(`(()=>{const b=document.querySelectorAll('.beat')[${i}].getBoundingClientRect();scrollTo(0,b.top+scrollY+b.height*.8-innerHeight)})()`); await nap(250);
+        const [low, words, backed] = await js(`(()=>{const c=document.querySelector('.ink'),x=c.width,d=c.getContext('2d').getImageData(0,0,x,c.height).data;let n=d.length-1;while(n>0&&d[n]<100)n-=4;const k=document.querySelectorAll('.card')[${i}];return[n>0?Math.floor(n/4/x)/c.height*innerHeight:0,k.firstElementChild.getBoundingClientRect().top,getComputedStyle(k).backgroundImage.includes('gradient')]})()`);
+        if (low) drawn++; assert.ok(low <= words, `${w} by ${h}, part ${i + 1}: the picture ends at ${low} and the words start at ${words}`); assert.ok(backed); } assert.equal(drawn, charts, `${w} by ${h}`); }
+    await size(1440, 900);
     // With motion allowed, Play scrolls by itself and any key stops it.
     await send('Emulation.setEmulatedMedia', { features: [] }); await open('#/story'); await js(`document.querySelector('.play').click()`); await nap(1500); const y = await js('scrollY'); assert.ok(y > 100, `played to ${y}`); assert.equal(await js(`document.querySelector('.play').textContent`), 'Pause');
     await key('Shift', 16); await nap(80); const stop = await js('scrollY'); await nap(300); assert.ok(Math.abs(await js('scrollY') - stop) < 3); await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });

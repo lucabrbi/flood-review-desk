@@ -26,13 +26,14 @@ globalThis.Story = ({ main, data, S, RAIN, F, esc, model, ending, still }) => {
     <div class="beats">${beats.map(([h, t], i) => `<section class="beat" style="--h:${h}"><div class="card${i ? '' : ' first'}">${t}</div></section>`).join('')}</div>
     ${still() ? '' : '<button type="button" class="play" aria-pressed="false">Play the story</button>'}</article>${ending()}`;
   const $ = s => main.querySelector(s), ground = $('.ground'), ink = $('.ink'), g = ink.getContext('2d'), box = [...main.querySelectorAll('.beat')], cards = [...main.querySelectorAll('.card')], css = getComputedStyle(document.documentElement), HEAD = css.getPropertyValue('--head'), BODY = css.getPropertyValue('--body');
-  ground.append(model.canvas); let W = 0, H = 0, k = 1, small = false;
+  ground.append(model.canvas); let W = 0, H = 0, k = 1, small = false, room = [], part = 0;
 
   // --- Drawing helpers ------------------------------------------------------------------------
   const text = (t, x, y, size, { font = HEAD, weight = 700, colour = '#f4f4f1', align = 'left' } = {}) => { g.font = `${weight} ${size}px ${font}`; g.fillStyle = colour; g.textAlign = align; g.fillText(t, x, y); return g.measureText(t).width; };
   const line = (x0, y0, x1, y1, w, colour = '#fff', dash) => { g.beginPath(); g.setLineDash(dash || []); g.moveTo(x0, y0); g.lineTo(x1, y1); g.lineWidth = w; g.strokeStyle = colour; g.stroke(); g.setLineDash([]); };
   const hatch = (x, y, w, h) => { if (h < 1) return; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.strokeStyle = '#fff'; g.lineWidth = 1.6; g.beginPath(); for (let i = -h; i < w; i += 8) { g.moveTo(x + i, y + h); g.lineTo(x + i + h, y); } g.stroke(); g.restore(); g.lineWidth = 2; g.strokeStyle = '#fff'; g.strokeRect(x, y, w, h); };
-  const area = () => small ? [W * .06, H * .06, W * .88, H * .43] : [W * .46, H * .13, W * .54 - Math.max(20, W * .05), H * .74];
+  const free = () => room[part] - H * .06 - 30;
+  const area = () => small ? [W * .06, H * .06, W * .88, clamp(free(), 0, H * .43)] : /* in a short window, only what the words leave free */ [W * .46, H * .13, W * .54 - Math.max(20, W * .05), H * .74];
   const seed = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
 
   function rain(p, t) {
@@ -49,13 +50,13 @@ globalThis.Story = ({ main, data, S, RAIN, F, esc, model, ending, still }) => {
     pair.forEach((b, i) => { const bx = x + (small ? w * .08 : w * .1) + i * (bw + w * .14), v = b.mm / 60 * tall * e; if (b.radar) hatch(bx, base - v, bw, v); else { g.fillStyle = '#fff'; g.fillRect(bx, base - v, bw, v); }
       text(`${(b.mm * e).toFixed(1)} mm`, bx, base - v - 14, small ? 30 : 46); text(b.radar ? 'Radar' : 'Gauge', bx, base + 26, small ? 16 : 19, { font: BODY, weight: 500 }); }); line(x, base, x + w, base, 2);
   }
-  function tag(p) { const q = clamp((p - .45) / .12) && model.shown() > .95 && model.place(0); if (!q) return; const name = `${top.count}  ${top.name}`; g.globalAlpha *= clamp((p - .45) / .12); g.font = `700 ${small ? 17 : 22}px ${HEAD}`; const w = g.measureText(name).width + 20, x = clamp(q.x - w / 2, 8, W - w - 8); line(q.x, q.y, q.x, q.y - 26, 2); g.fillStyle = '#fff'; g.fillRect(x, q.y - 60, w, 34); text(name, x + 10, q.y - 36, small ? 17 : 22, { colour: '#000' }); }
+  function tag(p) { const q = clamp((p - .45) / .12) && model.shown() > .95 && model.place(0); if (!q) return; const name = `${top.count}  ${top.name}`; g.globalAlpha *= clamp((p - .45) / .12); g.font = `700 ${small ? 17 : 22}px ${HEAD}`; const w = g.measureText(name).width + 20, x = clamp(q.x - w / 2, 8, W - w - 8), y = Math.max(8, q.y - 60); line(q.x, q.y, q.x, y + 34, 2); g.fillStyle = '#fff'; g.fillRect(x, y, w, 34); text(name, x + 10, y + 24, small ? 17 : 22, { colour: '#000' }); }
   function staff(p) {
-    const [x, y, w, h] = area(), max = data.case.scale.max, sw = small ? 46 : 72, sx = x + w - sw, u = h / max; g.fillStyle = '#fff'; g.fillRect(sx, y, sw, h); g.fillStyle = '#000';
+    const [x, y, w, h] = area(), max = data.case.scale.max, sw = small ? 46 : 72, sx = x + w - sw, u = h / max, big = Math.min(small ? 25 : 46, 102 * u); /* small enough that 500 and 600 stay apart */ g.fillStyle = '#fff'; g.fillRect(sx, y, sw, h); g.fillStyle = '#000';
     for (let v = 0; v < max; v += 20) g.fillRect(sx + sw * (v % 100 < 50 ? .16 : .45), y + h - (v + 10) * u, sw * .4, 10 * u);
     for (let v = 0; v < max; v += 100) { g.fillRect(sx + sw * .16, y + h - (v + 50) * u, sw * .12, 50 * u); g.fillRect(sx + sw * .73, y + h - (v + 90) * u, sw * .12, 40 * u); }
     for (const v of data.case.scale.ticks) { const s = small ? 15 : 21; g.fillStyle = '#fff'; g.fillRect(sx + sw - s * 1.85, y + h - v * u - s * .55, s * 1.85, s * 1.1); text(String(v), sx + sw - 3, y + h - v * u + s * .38, s, { colour: '#000', align: 'right' }); }
-    counts.forEach((n, i) => { const e = ease((p - .1 - i * .15) / .16); if (!e) return; const ly = y + h - n.value * u, a = g.globalAlpha; g.globalAlpha = a * e; line(sx - w * .74 * e, ly, sx, ly, 2.5); text(n.shown, sx - 16, ly - (small ? 8 : 12), small ? 25 : 46, { align: 'right' }); if (!small) text(n.what, sx - w * .74, ly - 13, 17, { font: BODY, weight: 400, colour: '#b4babc' }); g.globalAlpha = a; });
+    counts.forEach((n, i) => { const e = ease((p - .1 - i * .15) / .16); if (!e) return; const ly = y + h - n.value * u, a = g.globalAlpha; g.globalAlpha = a * e; line(sx - w * .74 * e, ly, sx, ly, 2.5); text(n.shown, sx - 16, ly - big * .26, big, { align: 'right' }); if (!small) text(n.what, sx - w * .74, ly - 13, 17, { font: BODY, weight: 400, colour: '#b4babc' }); g.globalAlpha = a; });
   }
   function lines(p) {
     const [x, y, w, h] = area(), q = clamp((p - .06) / .66), now = mix(FLOOD, CUT, q), head = small ? 40 : 74, R = small ? 30 : 54, x1 = x + w - R, X = t => mix(x, x1, (t - FLOOD) / (CUT - FLOOD)), step = (h - head) / rows.length, done = clamp((p - .74) / .08), m = Math.floor(now);
@@ -65,7 +66,7 @@ globalThis.Story = ({ main, data, S, RAIN, F, esc, model, ending, still }) => {
       line(X(a), cy, X(end), cy, 3); if (now > b) for (let gx = X(b) + 5; gx < X(now); gx += 6) line(gx, cy - step * .22, gx, cy + step * .22, 1.2, first ? '#fff' : '#a2aaad');
       for (const t of r.t.slice(1)) if (now >= t) { const s = Math.min(6, step * .32); line(X(t), cy - s, X(t), cy + s, 2.6); }
       g.beginPath(); g.arc(X(a), cy, Math.min(6, step * .32), 0, 7); g.fillStyle = '#0b0c0d'; g.fill(); g.lineWidth = 2.2; g.strokeStyle = '#fff'; g.stroke();
-      if (done && first) { g.globalAlpha = keep * done; text(String(r.gap), x + w, cy + Math.min(small ? 7 : 11, step * .4), Math.min(small ? 20 : 31, step * 1.12), { align: 'right' }); } g.globalAlpha = keep; });
+      if (done && first && (step > 11 || !i)) { const n = step > 11 ? [cy + Math.min(small ? 7 : 11, step * .4), Math.min(small ? 20 : 31, step * 1.12)] : [cy + step * (longest.length - 1) / 2 + 6, 17]; g.globalAlpha = keep * done; text(String(r.gap), x + w, n[0], n[1], { align: 'right' }); } g.globalAlpha = keep; });
     if (done) { g.globalAlpha *= done; text('months', x + w, y + head - 8, 14, { font: BODY, weight: 400, colour: '#b4babc', align: 'right' }); }
   }
   // Where the camera is, and how bright the ground is, at the start and end of each part.
@@ -73,10 +74,10 @@ globalThis.Story = ({ main, data, S, RAIN, F, esc, model, ending, still }) => {
   const shots = [[V(-.1, 1.4, 1.3, .44, 1), V(-.35, 1.05, 1.45, .42, .9)], [V(-.35, 1.05, 1.45, .42, .5), V(-.6, .9, 1.4, .42, .3)], [V(-.6, .9, 1.4, .42, .1), V(-.7, .8, 1.4, .42, .1)], [V(-1.2, .72, 1.35, .38, 1), V(-.2, .6, 2, .34, 1, 1)], [V(-.2, .6, 2, .34, .1, 1), V(-.1, .6, 2, .34, .08, 1)], [V(.05, .5, 1.6, .34, 0, 1), V(.1, .6, 1.4, .34, 0, 1)], [V(-.8, .6, 1.7, .38, .95, 1), V(-.35, .75, 1.45, .4, .95, 1)]];
   const pictures = [null, rain, gauge, tag, staff, lines, null];
   function frame(s, t) {
-    const i = clamp(Math.floor(s), 0, shots.length - 1), p = clamp(s - i), [a, b] = shots[i], v = {}, next = shots[i + 1]?.[0];
+    const i = clamp(Math.floor(s), 0, shots.length - 1), p = clamp(s - (part = i)), [a, b] = shots[i], v = {}, next = shots[i + 1]?.[0];
     for (const n of Object.keys(a)) v[n] = n === 'grow' ? mix(a.grow, b.grow, ease((p - .08) / .4)) : mix(a[n], b[n], p); if (next) v.light = mix(v.light, next.light, clamp((p - .9) / .1));
-    ground.style.opacity = v.light.toFixed(3); if (v.light > .01) model.scene({ ...v, shift: small ? .02 : v.x + clamp((1440 - W) / 1600, 0, .14), lift: small ? .5 : .02, zoom: v.zoom * (small ? 1.15 : 1) });
-    g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H); g.textBaseline = 'alphabetic'; g.globalAlpha = Math.min(clamp(p / .07), i < 6 ? clamp((1 - p) / .07) : 1); pictures[i]?.(p, t); g.globalAlpha = 1;
+    ground.style.opacity = v.light.toFixed(3); if (v.light > .01) model.scene({ ...v, shift: small ? .02 : v.x + clamp((1440 - W) / 1600, 0, .14), lift: small ? .5 + (i ? 0 : .12 * (1 - p)) : .02, zoom: v.zoom * (small ? 1.15 : 1) });
+    g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H); g.textBaseline = 'alphabetic'; g.globalAlpha = Math.min(clamp(p / .07), i < 6 ? clamp((1 - p) / .07) : 1); if (!small || i === 3 || free() > 105) pictures[i]?.(p, t); g.globalAlpha = 1; // a phone on its side has room for the words only
     cards.forEach((c, n) => { c.style.opacity = small ? clamp(1 - (s - n - 1) / .1) : ''; }); // on a phone the words sit under the picture, so the last card fades as the next one arrives
   }
 
@@ -90,7 +91,7 @@ globalThis.Story = ({ main, data, S, RAIN, F, esc, model, ending, still }) => {
   const play = on => { playing = on; reel = scrollY; const b = $('.play'); if (b) { b.textContent = on ? 'Pause' : 'Play the story'; b.setAttribute('aria-pressed', on); } document.documentElement.classList.toggle('playing', on); if (on) wake(); };
   $('.play')?.addEventListener('click', () => { if (!playing && scrollY + innerHeight * 1.2 > $('.story').getBoundingClientRect().bottom + scrollY) scrollTo(0, 0); play(!playing); });
   const halt = e => { if (playing && !e.target.closest?.('.play')) play(false); };
-  const watch = new ResizeObserver(() => { const b = ink.getBoundingClientRect(); if (!b.width) return; [W, H] = [b.width, b.height]; k = Math.min(2, devicePixelRatio || 1); ink.width = Math.round(W * k); ink.height = Math.round(H * k); small = innerWidth <= 820; frame(s, 0); wake(); }); watch.observe(ink);
+  const watch = new ResizeObserver(() => { const b = ink.getBoundingClientRect(); if (!b.width) return; [W, H] = [b.width, b.height]; k = Math.min(2, devicePixelRatio || 1); ink.width = Math.round(W * k); ink.height = Math.round(H * k); small = innerWidth <= 820; room = cards.map(c => H - c.offsetHeight); frame(s, 0); wake(); }); watch.observe(ink);
   const off = new AbortController(), on = { passive: true, signal: off.signal }; addEventListener('scroll', wake, on); for (const n of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(n, halt, on);
   return { stop() { off.abort(); watch.disconnect(); play(false); model.free(); }, parts: beats.length, frame(at, t) { film = true; frame(at, t); } };
 };
