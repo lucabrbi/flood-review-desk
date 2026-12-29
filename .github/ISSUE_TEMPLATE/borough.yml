@@ -1,0 +1,20 @@
+name: Add a borough
+description: Suggest a borough, or say that you are working on one.
+title: "Borough: "
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Which borough, and which flood?
+    validations: { required: true }
+  - type: input
+    id: report
+    attributes:
+      label: Link to its flood investigation
+      description: Search for "section 19" and the borough's name.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Can you help?
+      options:
+        - label: I can fill in the evidence file myself

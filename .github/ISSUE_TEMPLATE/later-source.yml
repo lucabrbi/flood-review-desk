@@ -1,0 +1,26 @@
+name: I know a later source
+description: Point to a public document that says more about one of the follow-ups.
+title: "Later source: "
+body:
+  - type: input
+    id: record
+    attributes:
+      label: Which follow-up?
+      description: Its title, or its ID from the web address, such as RBKC-06.
+    validations: { required: true }
+  - type: input
+    id: link
+    attributes:
+      label: Link to the document
+      description: It must be public. Do not send anything marked confidential.
+    validations: { required: true }
+  - type: input
+    id: page
+    attributes:
+      label: Page number, or the heading on a web page
+    validations: { required: true }
+  - type: textarea
+    id: quote
+    attributes:
+      label: What does it say?
+      description: Copy the exact words, up to 15. Leave out the names and addresses of residents.

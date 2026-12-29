@@ -8,7 +8,7 @@ What an officer, an IT team or an information governance team would want to know
 
 ## What it does
 
-It takes an officer from a flood investigation recommendation to later evidence, a question, and a one-page A4 brief. Several briefs can print together as a committee pack. It covers Kensington and Chelsea and Westminster. It also exports a CSV whose first six columns match the action tracker in the Environment Select Committee's [November 2025 papers](https://rbkc.moderngov.co.uk/committees/documents/g4118/Public%20reports%20pack%2024th-Nov-2025%2018.30%20Environment%20Select%20Committee.pdf?T=10#page=11). Eleven more columns hold the source passages, links and officer notes.
+It takes an officer from a flood investigation recommendation to later evidence, a question, and a one-page A4 brief. Several briefs can print together as a committee pack. It covers Kensington and Chelsea and Westminster, and [other boroughs can be added](add-a-borough.md). It also exports a CSV whose first six columns match the action tracker in the Environment Select Committee's [November 2025 papers](https://rbkc.moderngov.co.uk/committees/documents/g4118/Public%20reports%20pack%2024th-Nov-2025%2018.30%20Environment%20Select%20Committee.pdf?T=10#page=11). Eleven more columns hold the source passages, links and officer notes. The same evidence is in [three plain spreadsheets](../data/open/README.md).
 
 It does not replace committee software, judge whether a recommendation was met, or show flood risk.
 
@@ -25,7 +25,7 @@ It does not replace committee software, judge whether a recommendation was met, 
 
 What we checked, in Google Chrome on a Mac:
 
-- An automated scan with axe-core 4.10.2 found no problems on eight screens, at desktop and phone width.
+- An automated scan with axe-core 4.10.2 found no problems on nine screens, at desktop and phone width.
 - The main path works with a keyboard alone.
 - Pages do not scroll sideways from 320 to 1440 pixels wide.
 - Movement is switched off for people who ask their device to reduce it.

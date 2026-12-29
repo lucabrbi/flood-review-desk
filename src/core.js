@@ -40,6 +40,10 @@
     const bad = (where, what) => errors.push(`${where}: ${what}`);
     for (const [id, s] of Object.entries(data.sources))
       for (const k of ['publisher', 'title', 'date', 'sort', 'period', 'url']) if (!s[k]) bad(id, `source has no ${k}`);
+    for (const k of ['id', 'title', 'event', 'heading', 'intro', 'cutoffLabel']) if (!data.case[k]) bad(data.case.id || 'case', `case has no ${k}`);
+    for (const k of ['eventDate', 'cutoff']) if (!/^\d{4}-\d\d-\d\d$/.test(data.case[k] || '')) bad(data.case.id, `case needs ${k} written as YYYY-MM-DD`);
+    // The starter file marks every gap with TODO, so a half-finished borough cannot be published by accident.
+    (function look(v, where) { if (typeof v === 'string') { if (v.includes('TODO')) bad(where, `still says ${v}`); } else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) look(x, x?.id || (Array.isArray(v) ? where : `${where} ${k}`)); })(data, data.case.id);
     for (const r of data.records) {
       if (!claimOf(r, r.recommendation)) bad(r.id, 'recommendation has no claim');
       if (!Array.isArray(r.leads) || !r.ownerAsWritten) bad(r.id, 'lead must be recorded, or marked Not stated');
@@ -175,5 +179,19 @@
     return '\ufeff' + [COLUMNS, ...rows].map(r => r.map(cell).join(',')).join('\r\n') + '\r\n';
   }
 
-  globalThis.FRD = { claimOf, recordOf, pageText, pageUrl, citation, gapText, closureText, evidenceHeading, originHeading, THEMES, search, checkQuestion, personal, briefText, leadText, latestSource, latestClaim, gapMonths, longestGapFirst, validate, emptyNotes, noteOf, latest, saveDraft, saveVersion, mergeNotes, brief, csv, COLUMNS };
+  // --- Open data: the same records as plain tables, one row for each thing -----------------------
+  const table = rows => rows.map(r => r.map(v => v == null || v === '' ? '' : typeof v === 'number' ? v : cell(v)).join(',')).join('\n') + '\n';
+  function openData(cases, streets) {
+    const each = f => cases.flatMap(d => f(d));
+    return {
+      'follow-ups': table([['id', 'borough', 'flood', 'title', 'topic', 'origin', 'asked_to_act', 'asked_to_act_as_written', 'council_rating', 'first_source_date', 'latest_source_date', 'latest_source', 'months_since_latest_source', 'formal_closure', 'not_found', 'draft_question', 'evidence_cutoff'],
+        ...each(d => d.records.map(r => { const s = latestSource(d, r); return [r.id, d.case.title, d.case.event, r.title, THEMES[r.theme], r.origin, r.leads.join('; ') || 'Not stated', r.ownerAsWritten, r.status, r.claims.map(c => d.sources[c.source].sort).sort()[0], s.sort, s.title, gapMonths(d, r), closureText(d, r), gapText(d, r), r.question, d.case.cutoff]; }))]),
+      evidence: table([['id', 'follow_up', 'borough', 'says', 'caution', 'quote', 'publisher', 'document', 'document_date', 'period', 'pdf_page', 'printed_page', 'section', 'link'],
+        ...each(d => d.records.flatMap(r => r.claims.map(c => { const s = d.sources[c.source]; return [c.id, r.id, d.case.title, c.says, c.caution, c.quote, s.publisher, s.title, s.date, s.period, c.pdfPage, c.printedPage, c.section, pageUrl(s, c)]; })))]),
+      'flooded-streets': table([['borough', 'street', 'properties_reported_flooded', 'document', 'pdf_page', 'link'],
+        ...each(d => { const S = streets[d.case.id], s = S && d.sources[S.source]; return S ? S.streets.map(x => [d.case.title, x.name, x.count, s.title, x.page, `${s.url}#page=${x.page}`]) : []; })]),
+    };
+  }
+
+  globalThis.FRD = { openData, claimOf, recordOf, pageText, pageUrl, citation, gapText, closureText, evidenceHeading, originHeading, THEMES, search, checkQuestion, personal, briefText, leadText, latestSource, latestClaim, gapMonths, longestGapFirst, validate, emptyNotes, noteOf, latest, saveDraft, saveVersion, mergeNotes, brief, csv, COLUMNS };
 })();

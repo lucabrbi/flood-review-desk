@@ -103,8 +103,9 @@ globalThis.Relief = (canvas, d, streets = []) => {
   catch { is3d = false; if (gl) { const c = canvas.cloneNode(); canvas.replaceWith(c); canvas = c; } flat(); }
 
   let queued = false; const render = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; if (canvas.isConnected && canvas.width) { draw(); api.onframe?.(); } }); };
+  let held = false; const fit = () => { if (held) return; const small = innerWidth <= 820; shift = small ? .02 : .15; zoom = small ? 1.95 : .98 + clamp(wide / tall, 1, 2.2) * .38; lift = small ? .06 : -.13; };
   new ResizeObserver(() => { const b = canvas.getBoundingClientRect(), s = Math.min(2, devicePixelRatio || 1); if (!b.width) return; [wide, tall] = [b.width, b.height]; canvas.width = Math.round(wide * s); canvas.height = Math.round(tall * s);
-    const small = innerWidth <= 820; shift = small ? .02 : .15; zoom = small ? 1.95 : .98 + clamp(wide / tall, 1, 2.2) * .38; lift = small ? .06 : -.13; if (canvas.isConnected) { draw(); api.onframe?.(); } }).observe(canvas);
+    fit(); if (canvas.isConnected) { draw(); api.onframe?.(); } }).observe(canvas);
   canvas.addEventListener('webglcontextlost', e => e.preventDefault()); canvas.addEventListener('webglcontextrestored', () => { relief(); render(); });
 
   let run = 0;
@@ -124,7 +125,9 @@ globalThis.Relief = (canvas, d, streets = []) => {
   let drag = null; const api = { canvas, is3d, onread: null, onframe: null, onstreet: null, render, place: i => place(i), shown: () => grow, size: () => [wide, tall],
     streets(on, ms = 900) { hot = -1; rise(on ? 1 : 0, ms); }, light(i) { if (hot === i) return; hot = i; render(); },
     intro() { run++; const mine = ++rising; setTimeout(() => mine === rising && rise(1, 1500), is3d && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 1300 : 0); if (!is3d) return render(); Object.assign(view, { yaw: 0, pitch: 1.5 }); turnTo(REST, 2600); },
-    above(on) { turnTo(on ? { yaw: 0, pitch: 1.56 } : REST, 900); }, turn(a) { turnTo({ yaw: view.yaw + a, pitch: view.pitch }, 500); } };
+    above(on) { turnTo(on ? { yaw: 0, pitch: 1.56 } : REST, 900); }, turn(a) { turnTo({ yaw: view.yaw + a, pitch: view.pitch }, 500); },
+    // The story moves the camera itself, one frame at a time. free() hands it back.
+    scene(o) { run++; rising++; held = true; hot = -1; cross = null; view.yaw = o.yaw; view.pitch = o.pitch; ({ zoom, shift, lift, grow } = o); if (canvas.isConnected && wide) draw(); }, free() { held = false; if (wide) fit(); } };
   if (is3d) {
     canvas.addEventListener('pointerdown', e => { if (e.button) return; run++; drag = { x: e.clientX, y: e.clientY, ...view }; canvas.setPointerCapture(e.pointerId); });
     for (const t of ['pointerup', 'pointercancel']) canvas.addEventListener(t, () => { drag = null; });

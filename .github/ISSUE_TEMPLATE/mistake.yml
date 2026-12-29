@@ -1,0 +1,21 @@
+name: Something is wrong
+description: Report a wrong statement, page number or figure, or something that does not work.
+title: "Wrong: "
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Where is it?
+      description: The title of the follow-up or screen.
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong, and what should it say?
+      description: If a document says something different, give the link and page.
+    validations: { required: true }
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      description: Only if something does not work.

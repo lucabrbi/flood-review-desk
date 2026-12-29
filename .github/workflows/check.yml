@@ -12,5 +12,5 @@ jobs:
           node-version: 22
       - run: npm test
       - run: node build.mjs
-      - name: The built file matches its source
-        run: git diff --exit-code flood-review-desk.html
+      - name: The built files match their source
+        run: git diff --exit-code && test -z "$(git status --porcelain)"

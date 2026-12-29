@@ -1,7 +1,7 @@
 // © 2026 Luca Barbieri (https://github.com/lucabrbi). SPDX-License-Identifier: CPAL-1.0. Keep this credit visible wherever this is used.
 (() => {
   const F = globalThis.FRD, read = id => JSON.parse(document.getElementById(id).textContent), cases = read('data'), pages = read('pages'), STREETS = read('streets'), RAIN = read('rain');
-  let data = cases.RBKC;
+  const FIRST = Object.keys(cases)[0], told = cases.RBKC && STREETS.RBKC && document.getElementById('relief-RBKC'); let data = cases[FIRST];
   const $ = s => document.querySelector(s), main = $('#main'), KEY = 'flood-review-desk.notes';
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const when = iso => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -34,10 +34,10 @@
 
   // --- Time: every record on the same line, from the flood to the evidence cut-off -------------
   const year = s => { const [y, m = 1, d = 15] = s.split('-').map(Number); return y + (m - 1 + (d - 1) / 30.4) / 12; };
-  const EVENT = year('2021-07-12'), CUT = year(data.case.cutoff), YEARS = [2022, 2023, 2024, 2025, 2026]; // both cases share one flood month and one cut-off
+  let EVENT, CUT, YEARS; const span = () => { EVENT = year(data.case.eventDate); CUT = year(data.case.cutoff); YEARS = []; for (let y = Math.ceil(EVENT); y < CUT; y++) if (y - EVENT > .3 && CUT - y > .3) YEARS.push(y); };
   const pos = t => ((t - EVENT) / (CUT - EVENT) * 100).toFixed(2), at = c => year(data.sources[c.source].sort);
   const short = s => s.date.replace(/^Last updated |^Undated, (file saved |read )/, '');
-  const months = n => `${n} month${n === 1 ? '' : 's'}`;
+  const ups = n => `${n} follow-up${n === 1 ? '' : 's'}`, months = n => `${n} month${n === 1 ? '' : 's'}`;
 
   function track(r, chosen) {
     const rc = F.claimOf(r, r.recommendation), t = r.claims.map(at), first = Math.min(...t), last = Math.max(...t), seen = new Set([rc.source]);
@@ -46,11 +46,12 @@
     return `<span class="track" aria-hidden="true">${YEARS.map(y => `<i class="yr" style="left:${pos(y)}%"></i>`).join('')}<i class="solid" style="left:${pos(first)}%;right:${100 - pos(last)}%"></i><i class="gap" style="left:${pos(last)}%"></i>` +
       marks.map(c => `<i class="ev${on(c)}" data-tip="${esc(tip(c))}" style="left:${pos(at(c))}%"></i>`).join('') + `<i class="rec${on(rc)}" data-tip="${esc(tip(rc))}" style="left:${pos(at(rc))}%"></i></span>`;
   }
-  const axis = `<span class="years"><i class="end" style="left:0">Flood</i>${YEARS.map(y => `<i style="left:${pos(y)}%">${y}</i>`).join('')}<i class="end last">${esc(data.case.cutoffLabel.replace("December", "Dec"))}</i></span>`;
+  const axis = () => `<span class="years"><i class="end" style="left:0">Flood</i>${YEARS.map(y => `<i style="left:${pos(y)}%">${y}</i>`).join('')}<i class="end last">${esc(data.case.cutoffLabel.replace(/^(\d+ \w{3})\w*/, '$1'))}</i></span>`;
 
   // --- Opening screen: the borough's ground, the four counts, then the review queue ------------
   const models = {}, recordFor = claim => data.records.find(r => F.claimOf(r, claim));
   function gauge() {
+    if (!data.case.counts?.length) return '';
     const { max, ticks } = data.case.scale, days = [...new Set(data.case.counts.map(n => n.day))];
     const blocks = Array.from({ length: max / 20 }, (_, i) => { const v = i * 20, half = v % 100 < 50; return `<path d="M${half ? 12 : 34} ${max - v - 10}h30v10h-30z"/>`; }).join('');
     const spine = Array.from({ length: max / 100 }, (_, i) => `<path d="M12 ${max - i * 100 - 50}h9v50h-9zM55 ${max - i * 100 - 90}h9v40h-9z"/>`).join('');
@@ -60,18 +61,20 @@
         <ul>${marks.map(g => `<li style="--v:${Math.max(...g.map(n => n.value)) / max}">${g[0].day ? `<b class="day">${esc(g[0].day)}</b>` : ''}${[...g].sort((a, b) => b.value - a.value).map(link).join('')}</li>`).join('')}</ul></div>`;
   }
   function hero() {
-    return `<section class="hero" aria-labelledby="title">
-      <div class="model" id="model"></div>
+    const map = document.getElementById(`relief-${data.case.id}`);
+    return `<section class="hero${map ? '' : ' bare'}" aria-labelledby="title">
+      ${map ? '<div class="model" id="model"></div>' : ''}
       <div class="intro"><p class="case">${esc(data.case.title)}, ${esc(data.case.event)}</p><h1 id="title" tabindex="-1">${esc(data.case.heading)}</h1>
         <p>${esc(data.case.intro)}</p>
-        <p class="go"><a class="button primary" href="#queue" id="toqueue">See the ${data.records.length} follow-ups</a><a class="button" href="#/${data.case.second.record}">${esc(data.case.second.label)}</a></p></div>
+        <p class="go"><a class="button primary" href="#queue" id="toqueue">See ${data.records.length === 1 ? 'the follow-up' : `the ${ups(data.records.length)}`}</a>${data.case.second ? `<a class="button" href="#/${data.case.second.record}">${esc(data.case.second.label)}</a>` : ''}${told && data.case.id === 'RBKC' ? '<a class="button tale" href="#/story">Watch the flood unfold</a>' : ''}</p></div>
       ${gauge()}
-      <div class="instrument"><p id="reading"></p><div class="turn" id="turn"><button type="button" id="columns" aria-pressed="true">Flooded streets</button><button type="button" id="above" aria-pressed="false">View from above</button><button type="button" data-turn="-.5">Turn left</button><button type="button" data-turn=".5">Turn right</button></div></div>
+      ${map ? `<div class="instrument"><p id="reading"></p><div class="turn" id="turn"><button type="button" id="columns" aria-pressed="true">Flooded streets</button><button type="button" id="above" aria-pressed="false">View from above</button><button type="button" data-turn="-.5">Turn left</button><button type="button" data-turn=".5">Turn right</button></div></div>` : ''}
     </section>`;
   }
+  const modelOf = id => { if (!models[id]) { models[id] = Relief(document.createElement('canvas'), read(`relief-${id}`), STREETS[id].streets); models[id].canvas.setAttribute('aria-hidden', 'true'); } return models[id]; };
   function wireModel() {
-    const id = data.case.id, S = STREETS[id], first = !models[id], model = models[id] ||= Relief(document.createElement('canvas'), read(`relief-${id}`), S.streets);
-    model.canvas.setAttribute('aria-hidden', 'true'); $('#model').append(model.canvas);
+    const id = data.case.id, S = STREETS[id], first = !models[id], model = modelOf(id);
+    $('#model').append(model.canvas);
     const rest = `Each column is a street. Its height is the number of properties reported flooded, ${S.smallest} or more. ${model.is3d ? 'Ground height is drawn 14 times taller. This is not flood extent.' : 'This is not flood extent.'}`, reading = t => { const e = $('#reading'); if (e) e.textContent = t; };
     for (const b of document.querySelectorAll('#turn [data-turn], #above')) b.hidden = !model.is3d;
     reading(rest);
@@ -90,6 +93,7 @@
 
   // --- The flood itself: which streets, and what the rain gauges caught ------------------------
   function streets() {
+    if (!STREETS[data.case.id]) return '';
     const S = STREETS[data.case.id], s = data.sources[S.source], most = S.streets[0].count, page = Math.min(...S.streets.map(x => x.page)), first = 10;
     const bar = x => `<li><span>${esc(x.name)}</span><i aria-hidden="true"><b style="width:${x.count / most * 100}%"></b></i><strong>${x.count}<span class="sr"> properties</span></strong></li>`;
     return `<section class="where" aria-labelledby="wh"><div><h2 id="wh">${S.streets.length} streets had ${S.smallest} or more flooded properties</h2>
@@ -100,6 +104,7 @@
   }
   const clock = q => `${String(Math.floor(q / 4)).padStart(2, '0')}:${String(q % 4 * 15).padStart(2, '0')}`;
   function rain() {
+    if (!data.case.rain) return '';
     const R = data.case.rain, s = data.sources[R.cite.source], top = 18, cols = c => RAIN.series.find(x => x.station === c.station && x.day === c.day);
     const chart = c => { const d = cols(c), a = c.from * 4, b = c.to * 4, total = d.mm.reduce((x, y) => x + y, 0);
       const bars = d.mm.slice(a, b).map((mm, i) => { const q = a + i, r = c.radar && c.radar.at * 4 === q ? c.radar.mm : 0; return `<i data-tip="${clock(q)}: gauge ${mm.toFixed(1)} mm${r ? `, radar ${r} mm` : ''}">${r ? `<u style="height:${r / top * 100}%"></u>` : ''}<b style="height:${mm / top * 100}%"></b></i>`; }).join('');
@@ -119,9 +124,9 @@
   }
   function shelf() {
     const cited = {}; for (const c of data.records.flatMap(r => r.claims)) if (c.pdfPage) (cited[c.source] ||= new Set()).add(c.pdfPage);
-    const S = STREETS[data.case.id], more = (id, p) => (cited[id] ||= new Set()).add(p); S.streets.forEach(x => more(S.source, x.page)); more(data.case.rain.cite.source, data.case.rain.cite.pdfPage);
+    const S = STREETS[data.case.id], more = (id, p) => (cited[id] ||= new Set()).add(p); S?.streets.forEach(x => more(S.source, x.page)); if (data.case.rain) more(data.case.rain.cite.source, data.case.rain.cite.pdfPage);
     const total = Object.values(data.sources).reduce((n, s) => n + (s.pages || 0), 0), used = Object.values(cited).reduce((n, s) => n + s.size, 0);
-    return `<section class="shelf" aria-labelledby="sh"><h2 id="sh">${used} pages out of ${total} hold the evidence</h2><p class="lede">Each bar is one page of a council document. The tall bars are the pages this case cites. ${esc(data.case.notReviewed)} ${esc(data.case.excluded)}</p>
+    return `<section class="shelf" aria-labelledby="sh"><h2 id="sh">${total ? `${used} pages out of ${total} hold the evidence` : 'Where the evidence comes from'}</h2><p class="lede">Each bar is one page of a council document. The tall bars are the pages this case cites. ${esc(data.case.notReviewed)} ${esc(data.case.excluded || '')}</p>
       <ul>${Object.entries(data.sources).map(([id, s]) => { const p = [...(cited[id] || [])].sort((a, b) => a - b); return `<li><p><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a><span>${esc(s.date)}. ${s.pages ? `Cites page${p.length > 1 ? 's' : ''} ${list(p)} of ${s.pages}.` : 'Web page, so it has no page numbers.'}</span></p>
         <span class="spines" aria-hidden="true">${Array.from({ length: s.pages || 1 }, (_, i) => `<i${cited[id]?.has(i + 1) || !s.pages ? ' class="cited"' : ''}></i>`).join('')}</span></li>`; }).join('')}</ul>
       <details><summary>Also read, but not cited</summary><ul class="plain">${data.alsoReviewed.map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>${s.date ? `, ${esc(s.date.replace('Last', 'last'))}` : ''}</li>`).join('')}</ul></details></section>`;
@@ -135,6 +140,8 @@
         <span class="state"><span>Latest: ${esc(short(last))}</span><b>${draft ? 'Unsaved changes' : saved ? 'Question saved' : 'Question not reviewed'}</b></span></a></li>`;
     }).join('');
   }
+  const ending = () => `<section class="credit" aria-labelledby="ch"><h2 id="ch">Created by <span>Luca Barbieri</span></h2><div><p>© 2026 Luca Barbieri. Built from public documents.</p><p>You can use, change and share it, but my name, copyright line and link must stay clearly visible on screen. This is a condition of the licence.</p><p><a class="button" href="https://github.com/lucabrbi" target="_blank" rel="noopener author">github.com/lucabrbi</a></p></div></section>
+      <footer class="foot"><p>Streets and water © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Ground height © Environment Agency copyright and/or database right 2015, all rights reserved, by way of <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a>. Rain gauge readings from the <a href="${esc(RAIN.url)}" target="_blank" rel="noopener">Environment Agency Hydrology service</a>, used under the ${esc(RAIN.licence)}.</p><p>Independent demo. Not a council service, and not for use in an emergency.</p></footer>`;
   function queue() {
     document.title = `${data.case.title} | Flood Review Desk`;
     const leads = Object.entries(data.records.flatMap(r => r.leads).reduce((n, l) => ({ ...n, [l]: (n[l] || 0) + 1 }), {})).sort((a, b) => b[1] - a[1]), closed = data.records.filter(r => r.closure).length;
@@ -144,7 +151,7 @@
         <p class="lede">Longest gap first, counted in months from the latest source we found up to ${esc(data.case.cutoffLabel)}. A gap means we found nothing later in the sources reviewed. It does not mean nothing was done.</p>
         <div class="filter" id="filter" role="group" aria-label="Show follow-ups for"><span aria-hidden="true">Asked to act:</span><button type="button" data-lead="" aria-pressed="${!filters[data.case.id]}">Everyone (${data.records.length})</button>${leads.map(([l, n]) => `<button type="button" data-lead="${esc(l)}" aria-pressed="${filters[data.case.id] === l}">${esc(l)} (${n})</button>`).join('')}</div>
         <ul class="key" aria-hidden="true"><li><i class="rec"></i>Recommended or requested</li><li><i class="ev"></i>Other evidence</li><li><i class="gap"></i>Nothing later found</li></ul>
-        <div class="chart"><div class="axis" aria-hidden="true">${axis}</div><ol id="rows">${rows()}</ol></div>
+        <div class="chart"><div class="axis" aria-hidden="true">${axis()}</div><ol id="rows">${rows()}</ol></div>
       </section>
       ${latestNews()}
       ${streets()}
@@ -155,11 +162,10 @@
         <div><dt>Closed means closed</dt><dd>${closed ? `${closed} committee requests are marked complete, because a source says so in words. The recommendations behind them are not.` : 'Nothing is marked as complete unless a source says so in words. Nothing here is.'}</dd></div>
         <div><dt>Gaps stay modest</dt><dd>A gap says what we did not find, in which sources, and up to what date.</dd></div>
         <div><dt>Notes stay yours</dt><dd>Questions and notes stay in this browser. The page sends nothing anywhere.</dd></div></dl></section>
-      <section class="credit" aria-labelledby="ch"><h2 id="ch">Created by <span>Luca Barbieri</span></h2><div><p>© 2026 Luca Barbieri. Built from public documents.</p><p>You can use, change and share it, but my name, copyright line and link must stay clearly visible on screen. This is a condition of the licence.</p><p><a class="button" href="https://github.com/lucabrbi" target="_blank" rel="noopener author">github.com/lucabrbi</a></p></div></section>
-      <footer class="foot"><p>Streets and water © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Ground height © Environment Agency copyright and/or database right 2015, all rights reserved, by way of <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a>. Rain gauge readings from the <a href="${esc(RAIN.url)}" target="_blank" rel="noopener">Environment Agency Hydrology service</a>, used under the ${esc(RAIN.licence)}.</p><p>Independent demo. Not a council service, and not for use in an emergency.</p></footer>`;
-    $('#filter').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; filters[data.case.id] = b.dataset.lead || undefined; for (const x of $('#filter').querySelectorAll('button')) x.setAttribute('aria-pressed', x === b); $('#rows').innerHTML = rows(); say(`Showing ${$('#rows').children.length} follow-ups.`); });
+      ${ending()}`;
+    $('#filter').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; filters[data.case.id] = b.dataset.lead || undefined; for (const x of $('#filter').querySelectorAll('button')) x.setAttribute('aria-pressed', x === b); $('#rows').innerHTML = rows(); say(`Showing ${ups($('#rows').children.length)}.`); });
     $('#toqueue').addEventListener('click', e => { e.preventDefault(); $('#queue').scrollIntoView({ behavior: still() ? 'auto' : 'smooth' }); $('#qh').focus({ preventScroll: true }); });
-    wireModel();
+    if ($('#model')) wireModel();
   }
 
   // --- One record: evidence, where it sits on the page, and the officer's question ------------
@@ -196,9 +202,9 @@
     const item = c => `<li><button type="button" class="claim" data-claim="${c.id}" aria-pressed="${picked[r.id] === c.id}"><span class="date">${esc(data.sources[c.source].date)}, ${esc(F.pageText(c))}</span><span class="says">${esc(c.says)}</span>${c.caution ? `<span class="caution">${esc(c.caution)}</span>` : ''}</button></li>`;
     const rc = F.claimOf(r, r.recommendation), later = r.claims.filter(c => c !== rc);
     const twins = Object.values(cases).filter(d => d !== data).flatMap(d => d.records.filter(x => x.theme === r.theme).map(x => ({ d, x }))), M = data.case.meetings, order = F.longestGapFirst(data), next = order[(order.indexOf(r) + 1) % order.length], gap = F.gapMonths(data, r);
-    main.innerHTML = `<div class="record"><header class="head"><nav aria-label="Follow-ups"><a href="#/${data.case.id}">All ${data.records.length} follow-ups in ${esc(data.case.title)}</a><a href="#/${next.id}">Next: ${esc(next.title)}</a></nav><h1 tabindex="-1">${esc(r.title)}</h1>
+    main.innerHTML = `<div class="record"><header class="head"><nav aria-label="Follow-ups"><a href="#/${data.case.id}">All ${ups(data.records.length)} in ${esc(data.case.title)}</a><a href="#/${next.id}">Next: ${esc(next.title)}</a></nav><h1 tabindex="-1">${esc(r.title)}</h1>
         <dl><div><dt>Asked to act</dt><dd>${esc(r.ownerAsWritten)}. ${esc(r.ownerNote)}</dd></div><div><dt>Council's own rating</dt><dd>${esc(r.status)}</dd></div><div><dt>Formal closure</dt><dd>${esc(F.closureText(data, r))}</dd></div></dl>
-        <div class="line" aria-hidden="true">${axis}<div id="line">${track(r, picked[r.id])}</div><p><b>${months(gap)}</b> since the latest source we found</p></div></header>
+        <div class="line" aria-hidden="true">${axis()}<div id="line">${track(r, picked[r.id])}</div><p><b>${months(gap)}</b> since the latest source we found</p></div></header>
       <section class="evidence" aria-labelledby="eh"><h2 id="eh">What the sources say</h2>
         <h3>${F.originHeading(r)}</h3><ol>${item(rc)}</ol><h3>${F.evidenceHeading(r)}</h3>${later.length ? `<ol>${later.map(item).join('')}</ol>` : ''}
         <p class="nothing">${esc(F.gapText(data, r))}</p>${twins.length ? `<h3>The same topic in ${esc(twins[0].d.case.title)}</h3><ul class="twins">${twins.map(({ x }) => `<li><a href="#/${x.id}">${esc(x.title)}</a></li>`).join('')}</ul>` : ''}</section>
@@ -237,10 +243,11 @@
   // --- The one-page brief ----------------------------------------------------------------------
   // The same timeline as the screen, with each mark numbered to match the sources below it.
   function strip(r, b) {
+    const flood = new Date(`${data.case.eventDate}T12:00`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
     const used = [F.claimOf(r, r.recommendation), ...r.briefClaims.map(x => F.claimOf(r, x))], t = r.claims.map(at), X = v => 82 + (v - EVENT) / (CUT - EVENT) * 836, groups = [];
     used.map((c, i) => ({ x: X(at(c)), n: i + 1 })).sort((a, b) => a.x - b.x).forEach(q => { const g = groups.at(-1); g && q.x - g.at(-1).x < 34 ? g.push(q) : groups.push([q]); });
     const labels = groups.map(g => `<text x="${((g[0].x + g.at(-1).x) / 2).toFixed(1)}" y="11">[${g.map(q => q.n).sort().join(', ')}]</text>${g.map(q => `<circle cx="${q.x.toFixed(1)}" cy="22" r="4.500"/>`).join('')}`).join('');
-    return `<svg class="strip" viewBox="0 0 1000 32" role="img" aria-label="Timeline from the flood in July 2021 to ${esc(b.cutoff)}. About ${months(F.gapMonths(data, r))} since the latest source found."><path d="M${X(EVENT)} 14v16M${X(CUT)} 14v16"/><path d="M${X(Math.min(...t)).toFixed(1)} 22H${X(Math.max(...t)).toFixed(1)}"/><path class="g" d="M${X(Math.max(...t)).toFixed(1)} 22H${X(CUT)}"/>${labels}<text x="0" y="26" class="s">July 2021</text><text x="1000" y="26" class="e">${esc(b.cutoff.replace(/^\d+ /, '').replace('December', 'Dec'))}</text></svg>`;
+    return `<svg class="strip" viewBox="0 0 1000 32" role="img" aria-label="Timeline from the flood in ${flood} to ${esc(b.cutoff)}. About ${months(F.gapMonths(data, r))} since the latest source found."><path d="M${X(EVENT)} 14v16M${X(CUT)} 14v16"/><path d="M${X(Math.min(...t)).toFixed(1)} 22H${X(Math.max(...t)).toFixed(1)}"/><path class="g" d="M${X(Math.max(...t)).toFixed(1)} 22H${X(CUT)}"/>${labels}<text x="0" y="26" class="s">${flood}</text><text x="1000" y="26" class="e">${esc(b.cutoff.replace(/^\d+ /, '').replace('December', 'Dec'))}</text></svg>`;
   }
   function sheet(r) {
     const b = F.brief(data, r.id, notes), key = `${r.id}-src`, sup = n => `<a class="ref" href="#${key}${n}" data-src="${key}${n}" aria-label="Source ${n}">[${n}]</a>`;
@@ -292,14 +299,18 @@
 
   // --- Both boroughs, topic by topic -----------------------------------------------------------
   function compareView() {
-    document.title = 'Compare the two boroughs | Flood Review Desk';
-    const both = Object.values(cases), cell = (d, t) => { const rs = d.records.filter(r => r.theme === t); return `<td>${rs.length ? `<ul>${rs.map(r => `<li><a href="#/${r.id}"><b>${F.gapMonths(d, r)}</b><span><strong>${esc(r.title)}</strong><small>${esc(F.claimOf(r, F.latestClaim(d, r)).says)}</small></span></a></li>`).join('')}</ul>` : '<p>No follow-up on this topic in the sources reviewed.</p>'}</td>`; };
+    document.title = 'Compare the boroughs | Flood Review Desk';
+    const both = Object.values(cases), pair = both.length === 2 && cases.RBKC && cases.WCC, cell = (d, t) => { const rs = d.records.filter(r => r.theme === t); return `<td data-area-name="${esc(d.case.title)}">${rs.length ? `<ul>${rs.map(r => `<li><a href="#/${r.id}"><b>${F.gapMonths(d, r)}</b><span><strong>${esc(r.title)}</strong><small>${esc(F.claimOf(r, F.latestClaim(d, r)).says)}</small></span></a></li>`).join('')}</ul>` : '<p>No follow-up on this topic in the sources reviewed.</p>'}</td>`; };
     const themes = Object.keys(F.THEMES).sort((a, b) => both.filter(d => d.records.some(r => r.theme === b)).length - both.filter(d => d.records.some(r => r.theme === a)).length);
-    main.innerHTML = `<section class="compare" aria-labelledby="cmp"><h1 id="cmp" tabindex="-1">The same storm, two councils</h1>
-      <p class="lede">Kensington and Chelsea and Westminster both flooded on 12 July 2021. Each published an investigation and has reported on some of its promises since. Here they are side by side, with the latest thing we found on each.</p>
-      <p class="lede">This is not a ranking. The councils publish different papers, and we could read more of Kensington and Chelsea's. A bigger number means more months since the latest source we found. It does not mean that less was done.</p>
-      <table><thead><tr><th scope="col">Topic</th>${both.map(d => `<th scope="col">${esc(d.case.title)}<small>${d.records.length} follow-ups</small></th>`).join('')}</tr></thead><tbody>${themes.map(t => `<tr><th scope="row">${esc(F.THEMES[t])}</th>${both.map(d => cell(d, t)).join('')}</tr>`).join('')}</tbody></table></section>`;
+    main.innerHTML = `<section class="compare" aria-labelledby="cmp"><h1 id="cmp" tabindex="-1">${pair ? 'The same storm, two councils' : 'The boroughs side by side'}</h1>
+      <p class="lede">${pair ? 'Kensington and Chelsea and Westminster both flooded on 12 July 2021. Each published an investigation and has reported on some of its promises since. Here they are side by side, with the latest thing we found on each.' : `${list(both.map(d => esc(d.case.title)))}, topic by topic, with the latest thing we found on each.`}</p>
+      <p class="lede">This is not a ranking. The councils publish different papers, and we ${pair ? "could read more of Kensington and Chelsea's" : 'could not read the same papers for each'}. A bigger number means more months since the latest source we found. It does not mean that less was done.</p>
+      <table><thead><tr><th scope="col">Topic</th>${both.map(d => `<th scope="col">${esc(d.case.title)}<small>${ups(d.records.length)}</small></th>`).join('')}</tr></thead><tbody>${themes.map(t => `<tr><th scope="row">${esc(F.THEMES[t])}</th>${both.map(d => cell(d, t)).join('')}</tr>`).join('')}</tbody></table></section>`;
   }
+
+  // --- The story ------------------------------------------------------------------------------
+  let telling = null;
+  function storyView() { const m = modelOf('RBKC'); m.onread = m.onstreet = m.onframe = null; telling = globalThis.telling = Story({ main, data: cases.RBKC, S: STREETS.RBKC, RAIN, F, esc, model: m, ending, still }); }
 
   // --- Search ----------------------------------------------------------------------------------
   function find(text) {
@@ -314,14 +325,16 @@
 
   function route(first) {
     if (/^#(main|queue)$/.test(location.hash)) { if (first !== true) return; }
-    const [, id = '', view] = location.hash.split('/'), area = Object.keys(cases).find(k => id === k || id.startsWith(`${k}-`)); data = cases[area || 'RBKC'];
-    const r = F.recordOf(data, id), page = id === 'compare' ? 'compare' : view === 'pack' ? 'pack' : data.case.id;
+    const [, id = '', view] = location.hash.split('/'), area = Object.keys(cases).sort((a, b) => b.length - a.length).find(k => id === k || id.startsWith(`${k}-`)); data = cases[area || FIRST]; span();
+    const r = F.recordOf(data, id), page = id === 'compare' || told && id === 'story' ? id : view === 'pack' ? 'pack' : data.case.id;
     if (r && view && F.claimOf(r, view)) picked[id] = view;
     if ($('#find').open) $('#find').close();
+    telling?.stop(); telling = null; document.body.classList.toggle('telling', page === 'story');
     for (const a of document.querySelectorAll('[data-area]')) a.dataset.area === (page === 'pack' ? data.case.id : page) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); $('#pack').href = `#/${data.case.id}/pack`;
-    r ? (view === 'brief' ? briefView(r) : record(r)) : id === 'compare' ? compareView() : view === 'pack' ? packView() : queue();
+    r ? (view === 'brief' ? briefView(r) : record(r)) : page === 'story' ? storyView() : id === 'compare' ? compareView() : view === 'pack' ? packView() : queue();
     if (first !== true) { scrollTo(0, 0); $('h1').focus({ preventScroll: true }); }
   }
+  if (!told) $('[data-area="story"]').remove(); if (Object.keys(cases).length < 2) $('[data-area="compare"]').remove();
   $('#search').addEventListener('click', openFind); $('#words').addEventListener('input', e => find(e.target.value));
   $('#words').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#hits a')?.click(); } });
   $('#find').addEventListener('keydown', e => { const step = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!step) return; e.preventDefault(); const all = [$('#words'), ...document.querySelectorAll('#hits a')]; all[Math.max(0, Math.min(all.length - 1, all.indexOf(document.activeElement) + step))]?.focus(); });

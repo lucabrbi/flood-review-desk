@@ -16,6 +16,18 @@ function parseCsv(t) { const rows = [[]]; let q = false, c = ''; t = t.replace(/
   return rows; }
 const table = notes => { const [h, ...r] = parseCsv(F.csv(data, notes)); return r.map(x => Object.fromEntries(h.map((k, i) => [k, x[i]]))); };
 
+test('the open tables hold every follow-up, passage and street, and cannot run as a formula', () => {
+  const streets = { RBKC: json('streets-rbkc'), WCC: json('streets-westminster') }, t = F.openData(both, streets), rows = k => parseCsv(t[k].replace(/\n/g, '\r\n'));
+  assert.equal(rows('follow-ups').length - 1, both.reduce((n, d) => n + d.records.length, 0)); assert.equal(rows('evidence').length - 1, both.reduce((n, d) => n + d.records.flatMap(r => r.claims).length, 0));
+  assert.equal(rows('flooded-streets').length - 1, streets.RBKC.streets.length + streets.WCC.streets.length); assert.ok(rows('flooded-streets').slice(1).every(r => Number(r[2]) >= 5));
+  for (const k of Object.keys(t)) { const [h, ...r] = rows(k); assert.ok(r.every(x => x.length === h.length), k); assert.equal(readFileSync(new URL(`../data/open/${k}.csv`, import.meta.url), 'utf8'), t[k], `${k}.csv is out of date. Run node build.mjs`); }
+  const d = copy(); d.records[0].title = '=1+1'; assert.match(F.openData([d], {})['follow-ups'], /"'=1\+1"/);
+});
+test('a borough with a gap still marked TODO is refused, wherever the gap is', () => {
+  for (const spoil of [d => { d.case.intro = 'TODO: write this'; }, d => { d.sources.S19.title = 'TODO'; }, d => { d.records[3].claims[1].caution = 'TODO'; }]) { const d = copy(); spoil(d); assert.match(F.validate(d).join(), /still says TODO/); }
+  const d = copy(); d.case.eventDate = 'July 2021'; assert.match(F.validate(d).join(), /eventDate written as YYYY-MM-DD/);
+});
+
 test('every published record passes the evidence rules', () => { for (const d of both) assert.deepEqual(F.validate(d), []); });
 
 test('an unsupported closure claim is refused', () => {

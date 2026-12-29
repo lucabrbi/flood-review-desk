@@ -1,6 +1,6 @@
 {
   "name": "flood-review-desk",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Follow a flood recommendation to its latest public evidence, then print a one-page committee brief.",
   "author": "Luca Barbieri (https://github.com/lucabrbi)",
