@@ -8,8 +8,8 @@
 **Follow a flood recommendation to its latest public evidence, then print a one-page committee brief with exact page references.**
 
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="https://cdn.jsdelivr.net/gh/lucabrbi/flood-review-desk@8366d4a08cb3063865c24d4b2338aa6cce6d6546/docs/images/story.jpg">
-  <img alt="A 27-second film of the story. Rain falls on a 3D model of Kensington and Chelsea as the gauge reading climbs every 15 minutes. Columns rise on 49 flooded streets. Four different property counts appear on a flood gauge. Then 21 lines grow from 2021 to 2026, and two of them stop at June 2022." src="https://cdn.jsdelivr.net/gh/lucabrbi/flood-review-desk@8366d4a08cb3063865c24d4b2338aa6cce6d6546/docs/images/story.webp">
+  <source media="(prefers-reduced-motion: reduce)" srcset="https://cdn.jsdelivr.net/gh/lucabrbi/flood-review-desk@852c49c5ac4979fe4c4434341581d6efeaf5de89/docs/images/story.jpg">
+  <img alt="A 27-second film of the story. Rain falls on a 3D model of Kensington and Chelsea as the gauge reading climbs every 15 minutes. Columns rise on 49 flooded streets. Four different property counts appear on a flood gauge. Then 21 lines grow from 2021 to 2026, and two of them stop at June 2022." src="https://cdn.jsdelivr.net/gh/lucabrbi/flood-review-desk@852c49c5ac4979fe4c4434341581d6efeaf5de89/docs/images/story.webp">
 </picture>
 
 Council documents give four different numbers of properties for the 12 July 2021 flood in Kensington and Chelsea: at least 340, over 500, over 600 and 785. They do not all measure the same thing, and they sit in four different places.
@@ -31,11 +31,11 @@ Then try the desk itself:
 3. Edit the question and choose **Save question**.
 4. Choose **Open the brief**, then **Print or save as PDF**. See a [printed example](docs/sample-brief.pdf).
 
-[![One follow-up: evidence on the left, the passage on its page in the middle, the officer's question on the right](https://cdn.jsdelivr.net/gh/lucabrbi/flood-review-desk@8366d4a08cb3063865c24d4b2338aa6cce6d6546/docs/images/evidence.jpg)](docs/images/evidence.jpg)
+[![One follow-up: evidence on the left, the passage on its page in the middle, the officer's question on the right](https://cdn.jsdelivr.net/gh/lucabrbi/flood-review-desk@852c49c5ac4979fe4c4434341581d6efeaf5de89/docs/images/evidence.jpg)](docs/images/evidence.jpg)
 
 The dark side is the evidence, which cannot be edited. The white side is what the officer writes.
 
-[![The opening screen for Kensington and Chelsea: a relief model of the borough with a column on each flooded street, beside a flood gauge marked with four different published property counts](https://cdn.jsdelivr.net/gh/lucabrbi/flood-review-desk@8366d4a08cb3063865c24d4b2338aa6cce6d6546/docs/images/opening.jpg)](docs/images/opening.jpg)
+[![The opening screen for Kensington and Chelsea: a relief model of the borough with a column on each flooded street, beside a flood gauge marked with four different published property counts](https://cdn.jsdelivr.net/gh/lucabrbi/flood-review-desk@852c49c5ac4979fe4c4434341581d6efeaf5de89/docs/images/opening.jpg)](docs/images/opening.jpg)
 
 ## What it does
 
@@ -47,9 +47,9 @@ The dark side is the evidence, which cannot be edited. The white side is what th
 - **Side by side.** Compare what each council last said on the same topic. It is not a ranking.
 - **Open data.** The evidence is also in [three plain spreadsheets](data/open/README.md), so you can use it without the tool.
 
-[![The opening screen for Westminster, with the counts for 12 July and 25 July 2021 grouped separately](https://cdn.jsdelivr.net/gh/lucabrbi/flood-review-desk@8366d4a08cb3063865c24d4b2338aa6cce6d6546/docs/images/westminster.jpg)](docs/images/westminster.jpg)
+[![The opening screen for Westminster, with the counts for 12 July and 25 July 2021 grouped separately](https://cdn.jsdelivr.net/gh/lucabrbi/flood-review-desk@852c49c5ac4979fe4c4434341581d6efeaf5de89/docs/images/westminster.jpg)](docs/images/westminster.jpg)
 
-[![The contents page of a committee pack, listing each question, who was asked to act and the months since the latest source](https://cdn.jsdelivr.net/gh/lucabrbi/flood-review-desk@4c0f85ea0fa1ccea1ec85f52b00cf2d23a2631a1/docs/images/pack.jpg)](docs/images/pack.jpg)
+[![The contents page of a committee pack, listing each question, who was asked to act and the months since the latest source](https://cdn.jsdelivr.net/gh/lucabrbi/flood-review-desk@852c49c5ac4979fe4c4434341581d6efeaf5de89/docs/images/pack.jpg)](docs/images/pack.jpg)
 
 ## What it found
 
@@ -62,7 +62,7 @@ The dark side is the evidence, which cannot be edited. The white side is what th
 | Westminster's street table gives a total of 254 flooded properties. By our count, its rows add up to 261. | Westminster flood investigation, November 2022, Table 2, pages 15 to 19 |
 | One Westminster page says drainage work in Carlton Vale is due in summer 2027. Another says building should begin in autumn 2027. | Two council web pages, both read on 29 December 2026 |
 
-[![Rain recorded every 15 minutes at Holland Park and Putney Heath on 12 July 2021, with the higher radar figure drawn over the Holland Park reading](https://cdn.jsdelivr.net/gh/lucabrbi/flood-review-desk@4c0f85ea0fa1ccea1ec85f52b00cf2d23a2631a1/docs/images/rain.jpg)](docs/images/rain.jpg)
+[![Rain recorded every 15 minutes at Holland Park and Putney Heath on 12 July 2021, with the higher radar figure drawn over the Holland Park reading](https://cdn.jsdelivr.net/gh/lucabrbi/flood-review-desk@852c49c5ac4979fe4c4434341581d6efeaf5de89/docs/images/rain.jpg)](docs/images/rain.jpg)
 
 A gap means we found nothing later in the sources reviewed up to 29 December 2026. It does not mean nothing was done.
 
