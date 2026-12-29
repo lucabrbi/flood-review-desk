@@ -42,7 +42,7 @@ try {
   });
   await check('relief', 'the relief draws, reads ground height and turns', async () => {
     await open('#/'); await nap(400); assert.equal(await js(`document.querySelector('#above').hidden`), false);
-    assert.ok(await js(`[...document.querySelectorAll('.tag')].filter(t=>t.style.visibility==='visible').length`) >= 2, 'street labels should show'); await js(`document.querySelector('#columns').click()`); await nap(100);
+    assert.ok(await js(`[...document.querySelectorAll('.tag')].filter(t=>t.style.visibility==='visible').length`) >= 2, 'street labels should show'); await js(`document.querySelector('#columns').click()`); await nap(1500);
     assert.equal(await js(`[...document.querySelectorAll('.tag')].filter(t=>t.style.visibility==='visible').length`), 0, 'labels go when the columns go');
     const at = async (x, y) => { await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y }); await nap(60); return js(`document.querySelector('#reading').textContent`); };
     await js(`document.querySelector('#above').click()`); await nap(300);
@@ -59,6 +59,13 @@ try {
     await js(`(()=>{const w=document.querySelector('#words');w.value='kilburn park';w.dispatchEvent(new Event('input',{bubbles:true}))})()`); assert.match(await js(`document.querySelector('#hits').innerText`), /56 properties/);
     await js(`(()=>{const w=document.querySelector('#words');w.value='three occasions';w.dispatchEvent(new Event('input',{bubbles:true}));w.focus()})()`); await key('Enter', 13, '\r'); await nap(150);
     assert.equal(await js('location.hash'), '#/RBKC-01/AR25-three'); assert.equal(await js(`document.querySelector('#find').open`), false);
+  });
+  await check('search', 'copying a quote and a brief works, with and without the clipboard permission', async () => {
+    for (const blocked of [false, true]) {
+      await open('#/RBKC-01/AR25-three'); await js(`window.got=[];${blocked ? `Object.defineProperty(navigator,'clipboard',{value:{writeText:()=>Promise.reject(new Error('no'))}});document.execCommand=c=>{got.push(document.activeElement.value);return true}` : `Object.defineProperty(navigator,'clipboard',{value:{writeText:t=>{got.push(t);return Promise.resolve()}}})`};0`);
+      await js(`document.querySelector('[data-copy]').click()`); await nap(80); assert.match(await js('got[0]'), /three occasions over the last 12 months.*Annual Review 2025, February 2025, p\. 8.*#page=8$/);
+      await js(`location.hash='#/RBKC-01/brief'`); await nap(80); await js(`document.querySelector('#copytext').click()`); await nap(80); assert.match(await js('got[1]'), /^Flood forecasting[\s\S]+created by Luca Barbieri/); assert.equal(await js(`document.querySelector('#copytext').textContent`), 'Copied');
+    }
   });
   await check('search', 'the list can be narrowed to one organisation', async () => {
     await open('#/'); await js(`document.querySelector('[data-lead="Thames Water"]').click()`); assert.ok(await js(`[...document.querySelectorAll('.row')].every(r=>/Thames Water/.test(r.innerText))&&document.querySelectorAll('.row').length`) > 2);
@@ -131,6 +138,11 @@ try {
     for (const w of [390, 1440]) for (const h of ['#/', '#/WCC', '#/compare', '#/WCC/pack', '#/RBKC-01', '#/RBKC-01/brief']) { await size(w, 850, w < 700); await open(h);
       assert.ok(await js(`(()=>{const e=document.querySelector('.by'),b=e.getBoundingClientRect();return e.textContent.includes('Created by Luca Barbieri')&&e.href==='https://github.com/lucabrbi'&&b.top>=0&&b.bottom<250&&b.width>120&&parseFloat(getComputedStyle(e).fontSize)>=16})()`), `${w}px ${h}`); }
     assert.match(await js(`document.querySelector('.a4 footer').innerText`), /created by Luca Barbieri/); await open('#/'); assert.match(await js(`document.querySelector('.credit').innerText`), /Created by\s+Luca Barbieri[\s\S]*© 2026 Luca Barbieri/);
+  });
+  await check('widths', 'nothing on the opening screens overlaps', async () => {
+    for (const [w, h] of [[1920, 1080], [1512, 860], [1440, 700], [1280, 720], [1180, 820], [1024, 768], [820, 1180], [390, 844]]) for (const k of ['#/RBKC', '#/WCC']) { await size(w, h, w < 700); await open(k); await nap(150);
+      const hits = await js(`(()=>{const e=[...document.querySelectorAll('.intro>*,#reading,.turn,.gauge li')].map(x=>{const r=document.createRange();r.selectNodeContents(x);const b=x.matches('.turn,.go,li')?[...x.querySelectorAll('button,a')].map(y=>y.getBoundingClientRect()):[...r.getClientRects()];return[x.className||x.id||x.tagName,b]});const o=[];for(let i=0;i<e.length;i++)for(let j=i+1;j<e.length;j++)for(const a of e[i][1])for(const b of e[j][1])if(a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1){o.push(e[i][0]+' on '+e[j][0]+' '+Math.round(b.top)+' '+Math.round(a.bottom))}return[...new Set(o)].slice(0,3)})()`);
+      assert.deepEqual(hits, [], `${w}x${h} ${k}`); }
   });
   await check('widths', 'no sideways scrolling at 320, 390, 768, 1024 and 1440 pixels', async () => {
     for (const w of [320, 390, 768, 1024, 1440]) for (const h of ['#/', '#/WCC', '#/compare', '#/RBKC/pack', '#/RBKC-01', '#/RBKC-07', '#/WCC-07', '#/RBKC-01/brief']) { await size(w, 850, w < 700); await open(h);

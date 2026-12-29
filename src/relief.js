@@ -123,7 +123,7 @@ globalThis.Relief = (canvas, d, streets = []) => {
     for (let s = 1; s < 5; s += .006) { const x = eye[0] + dir[0] * s + .5, y = eye[1] + dir[1] * s, z = (eye[2] + dir[2] * s + D / 2) / D; if (x < 0 || x > 1 || z < 0 || z > 1) continue; if (y <= groundAt(x, z) * UP) return inside(x * W, z * H) ? [x, z] : null; } return null; }
   let drag = null; const api = { canvas, is3d, onread: null, onframe: null, onstreet: null, render, place: i => place(i), shown: () => grow, size: () => [wide, tall],
     streets(on, ms = 900) { hot = -1; rise(on ? 1 : 0, ms); }, light(i) { if (hot === i) return; hot = i; render(); },
-    intro() { run++; setTimeout(() => rise(1, 1500), is3d && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 1300 : 0); if (!is3d) return render(); Object.assign(view, { yaw: 0, pitch: 1.5 }); turnTo(REST, 2600); },
+    intro() { run++; const mine = ++rising; setTimeout(() => mine === rising && rise(1, 1500), is3d && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 1300 : 0); if (!is3d) return render(); Object.assign(view, { yaw: 0, pitch: 1.5 }); turnTo(REST, 2600); },
     above(on) { turnTo(on ? { yaw: 0, pitch: 1.56 } : REST, 900); }, turn(a) { turnTo({ yaw: view.yaw + a, pitch: view.pitch }, 500); } };
   if (is3d) {
     canvas.addEventListener('pointerdown', e => { if (e.button) return; run++; drag = { x: e.clientX, y: e.clientY, ...view }; canvas.setPointerCapture(e.pointerId); });
