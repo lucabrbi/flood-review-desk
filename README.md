@@ -7,7 +7,10 @@
 
 **Follow a flood recommendation to its latest public evidence, then print a one-page committee brief with exact page references.**
 
-[![The opening screen for Kensington and Chelsea: a relief model of the borough with a column on each flooded street, beside a flood gauge marked with four different published property counts](https://cdn.jsdelivr.net/gh/lucabrbi/flood-review-desk@4c0f85ea0fa1ccea1ec85f52b00cf2d23a2631a1/docs/images/opening.jpg)](docs/images/opening.jpg)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="https://cdn.jsdelivr.net/gh/lucabrbi/flood-review-desk@8366d4a08cb3063865c24d4b2338aa6cce6d6546/docs/images/story.jpg">
+  <img alt="A 27-second film of the story. Rain falls on a 3D model of Kensington and Chelsea as the gauge reading climbs every 15 minutes. Columns rise on 49 flooded streets. Four different property counts appear on a flood gauge. Then 21 lines grow from 2021 to 2026, and two of them stop at June 2022." src="https://cdn.jsdelivr.net/gh/lucabrbi/flood-review-desk@8366d4a08cb3063865c24d4b2338aa6cce6d6546/docs/images/story.webp">
+</picture>
 
 Council documents give four different numbers of properties for the 12 July 2021 flood in Kensington and Chelsea: at least 340, over 500, over 600 and 785. They do not all measure the same thing, and they sit in four different places.
 
@@ -19,14 +22,20 @@ This tool helps a scrutiny officer find the page behind a claim, see how long ag
 
 Download [flood-review-desk.html](flood-review-desk.html) and double-click it. That one file is the whole tool. It needs no account, installation or internet connection, and it sends nothing anywhere.
 
-1. Choose **See the 21 follow-ups**, then **Flood forecasting and who gets the alerts**.
+**Start with The story.** Scroll, or press play, and it takes you through the storm, the flooded streets and the documents that followed. The rain on screen follows real gauge readings.
+
+Then try the desk itself:
+
+1. Choose **Kensington and Chelsea**, then **See the 21 follow-ups**, then **Flood forecasting and who gets the alerts**.
 2. Choose the February 2025 entry about three occasions. The page beside it moves to the passage on page 8.
 3. Edit the question and choose **Save question**.
 4. Choose **Open the brief**, then **Print or save as PDF**. See a [printed example](docs/sample-brief.pdf).
 
-[![One follow-up: evidence on the left, the passage on its page in the middle, the officer's question on the right](https://cdn.jsdelivr.net/gh/lucabrbi/flood-review-desk@4c0f85ea0fa1ccea1ec85f52b00cf2d23a2631a1/docs/images/evidence.jpg)](docs/images/evidence.jpg)
+[![One follow-up: evidence on the left, the passage on its page in the middle, the officer's question on the right](https://cdn.jsdelivr.net/gh/lucabrbi/flood-review-desk@8366d4a08cb3063865c24d4b2338aa6cce6d6546/docs/images/evidence.jpg)](docs/images/evidence.jpg)
 
 The dark side is the evidence, which cannot be edited. The white side is what the officer writes.
+
+[![The opening screen for Kensington and Chelsea: a relief model of the borough with a column on each flooded street, beside a flood gauge marked with four different published property counts](https://cdn.jsdelivr.net/gh/lucabrbi/flood-review-desk@8366d4a08cb3063865c24d4b2338aa6cce6d6546/docs/images/opening.jpg)](docs/images/opening.jpg)
 
 ## What it does
 
@@ -36,8 +45,9 @@ The dark side is the evidence, which cannot be edited. The white side is what th
 - **Question check.** It points out a figure that is not in the evidence, wording that goes further than the sources, and personal details. It gives advice and never blocks a save.
 - **Copying.** Copy a quote with its source, or a whole brief as plain text for an email or a paper.
 - **Side by side.** Compare what each council last said on the same topic. It is not a ranking.
+- **Open data.** The evidence is also in [three plain spreadsheets](data/open/README.md), so you can use it without the tool.
 
-[![The opening screen for Westminster, with the counts for 12 July and 25 July 2021 grouped separately](https://cdn.jsdelivr.net/gh/lucabrbi/flood-review-desk@4c0f85ea0fa1ccea1ec85f52b00cf2d23a2631a1/docs/images/westminster.jpg)](docs/images/westminster.jpg)
+[![The opening screen for Westminster, with the counts for 12 July and 25 July 2021 grouped separately](https://cdn.jsdelivr.net/gh/lucabrbi/flood-review-desk@8366d4a08cb3063865c24d4b2338aa6cce6d6546/docs/images/westminster.jpg)](docs/images/westminster.jpg)
 
 [![The contents page of a committee pack, listing each question, who was asked to act and the months since the latest source](https://cdn.jsdelivr.net/gh/lucabrbi/flood-review-desk@4c0f85ea0fa1ccea1ec85f52b00cf2d23a2631a1/docs/images/pack.jpg)](docs/images/pack.jpg)
 
@@ -68,26 +78,40 @@ A gap means we found nothing later in the sources reviewed up to 29 December 202
 - Streets with fewer than five flooded properties are counted but not named.
 - Officer notes are stored apart from the evidence, and every save is kept as a version.
 
+## Add your borough
+
+You can add a borough without writing code. One command makes a starter file:
+
+```
+node tools/new-borough.mjs CMD "Camden" 2021-07-12
+```
+
+The build then lists every gap, and refuses the file until each statement has a quote and a source. See [how to add a borough](docs/add-a-borough.md).
+
+Know a document we missed? [Send the link and the page](https://github.com/lucabrbi/flood-review-desk/issues/new?template=later-source.yml). A page number is the most useful thing you can give. [More ways to help](CONTRIBUTING.md).
+
 ## How it is made
 
-Plain HTML, CSS and JavaScript, with no libraries. The relief model is drawn with WebGL from the Environment Agency's 2-metre ground survey, with OpenStreetMap streets laid over it. Browsers without WebGL show a flat map. The page sketches use the real position of the text on each cited page, without copying the words.
+Plain HTML, CSS and JavaScript, with no libraries. The relief model is drawn with WebGL from the Environment Agency's 2-metre ground survey, with OpenStreetMap streets laid over it. Browsers without WebGL show a flat map. The film above was recorded from the tool itself, frame by frame. The page sketches use the real position of the text on each cited page, without copying the words.
 
 The map shows ground height, drawn 14 times taller. A column's height is a number of properties, not a depth of water, and it stands in the middle of the street. **The map does not show flood extent or flood risk.**
 
 | Task | Command |
 |---|---|
 | Rebuild after editing `data/` or `src/` | `node build.mjs` |
-| Test the evidence rules, search, question check, CSV and versions | `npm test` |
+| Test the evidence rules, search, question check, spreadsheets and versions | `npm test` |
 | Test it in a real browser, offline | `npm run check:browser` (needs Google Chrome) |
 | Check that the PDFs have not changed and each quote is still on its page | `bash tools/check-sources.sh` (Mac, online) |
+| Record the film again | `node tools/make-film.mjs` (needs Google Chrome) |
 | Download the rain readings again and check them against the investigation | `node tools/rainfall.mjs` (online) |
 
 You need Node 22 or later. There is nothing to install.
 
 - `data/rbkc.json` and `data/westminster.json`: the evidence
 - `data/streets-*.json` and `data/rainfall.json`: street counts and rain gauge readings
+- `data/open/`: the evidence as spreadsheets, written by the build
 - `data/page-layouts.json` and `data/relief-*.json`: page layouts and ground heights, made by the scripts in `tools/`
-- `src/`: the interface, shared logic and relief model
+- `src/`: the interface, the story, shared logic and relief model
 - [docs/for-councils.md](docs/for-councils.md): data, security, accessibility and what a trial would involve
 
 ## Credit is required
@@ -109,7 +133,7 @@ A credit hidden in a source file or small print is not enough. If you break thes
 | What | Licence |
 |---|---|
 | Code and design | [Common Public Attribution License 1.0](LICENSE). If you share a changed version or run it for others, you must also share the source code. |
-| `data/rbkc.json`, `data/westminster.json`, `data/streets-*.json`, `docs/`, pictures and this README | [Creative Commons Attribution 4.0](LICENSES/CC-BY-4.0.txt) |
+| `data/rbkc.json`, `data/westminster.json`, `data/streets-*.json`, `data/open/`, `docs/`, pictures and this README | [Creative Commons Attribution 4.0](LICENSES/CC-BY-4.0.txt) |
 
 The question, notes and brief you write with the tool are yours. This summary is here to help. The licence texts are what count.
 
